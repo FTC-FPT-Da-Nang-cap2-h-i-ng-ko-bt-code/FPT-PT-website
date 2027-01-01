@@ -1,3 +1,4 @@
+import { siteUrl } from "../site";
 import { Component, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import SimulatorScene, { useGame } from "../simulator/Scene";
@@ -33,7 +34,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { error: boolean 
   state = { error: false };
   static getDerivedStateFromError() { return { error: true }; }
   render() {
-    if (this.state.error) return <div className="sim-fallback"><strong>Không thể khởi tạo sân 3D</strong><p>Hãy bật tăng tốc đồ họa trong trình duyệt và tải lại trang.</p><button onClick={() => window.location.reload()}>Tải lại</button><a href="/#home">Về website</a></div>;
+    if (this.state.error) return <div className="sim-fallback"><strong>Không thể khởi tạo sân 3D</strong><p>Hãy bật tăng tốc đồ họa trong trình duyệt và tải lại trang.</p><button onClick={() => window.location.reload()}>Tải lại</button><a href={siteUrl("/#home")}>Về website</a></div>;
     return this.props.children;
   }
 }
@@ -297,7 +298,7 @@ export default function Simulator() {
     </Suspense></SceneBoundary></div>
     <div className="sim-vignette" />
     <div className="sim-top-left"><button className="sim-outline" onClick={toggleHud}>{hud ? "ẨN GIAO DIỆN" : "HIỆN GIAO DIỆN"}<kbd>H</kbd></button></div>
-    <div className="sim-top-right"><button className="sim-icon" onClick={showHelp} aria-label="Hướng dẫn điều khiển">?</button><button className="sim-icon" onClick={toggleMenu} aria-label="Mở cài đặt">☰</button><a className="sim-icon" href="/#home" aria-label="Về website">×</a></div>
+    <div className="sim-top-right"><button className="sim-icon" onClick={showHelp} aria-label="Hướng dẫn điều khiển">?</button><button className="sim-icon" onClick={toggleMenu} aria-label="Mở cài đặt">☰</button><a className="sim-icon" href={siteUrl("/#home")} aria-label="Về website">×</a></div>
     {hud && <>
       <header className="sim-scoreboard"><ScoreSide game={game} team="red" />
         <div className={`sim-clock ${game.activePlay && game.remaining <= 5 ? "urgent" : ""}`}><span>{PHASE_NAMES[game.phase]}</span><strong data-testid="match-clock">{time(game.phase === "settling" ? 0 : game.remaining)}</strong><small>{game.paused ? "ĐÃ DỪNG" : "● LIVE"}</small></div>

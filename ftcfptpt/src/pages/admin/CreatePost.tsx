@@ -1,3 +1,4 @@
+import { siteUrl } from "../../site";
 import { useState } from "react";
 import {
   addDoc,
@@ -74,7 +75,7 @@ function CreatePost() {
           : "Đã lưu bản nháp!"
       );
 
-      window.location.href = "/admin";
+      window.location.href = siteUrl("/admin");
 
     } catch (error) {
       console.error("Create post error:", error);
@@ -105,7 +106,7 @@ function CreatePost() {
 
         </div>
 
-        <a href="/admin">
+        <a href={siteUrl("/admin")}>
           ← DASHBOARD
         </a>
 

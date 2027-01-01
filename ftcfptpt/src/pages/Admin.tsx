@@ -1,3 +1,4 @@
+import { siteUrl } from "../site";
 import { useEffect, useState } from "react";
 import {
   collection,
@@ -155,7 +156,7 @@ function Admin() {
           </h1>
         </div>
 
-        <a href="/" className="admin-back">
+        <a href={siteUrl("/")} className="admin-back">
           ← BACK TO WEBSITE
         </a>
       </header>
@@ -326,7 +327,7 @@ function Admin() {
           </div>
 
           <a
-            href="/admin/posts/create"
+            href={siteUrl("/admin/posts/create")}
             className="admin-create-button"
           >
             + CREATE POST
@@ -369,7 +370,7 @@ function Admin() {
                 <div className="admin-post-actions">
 
                   <a
-                    href={`/admin/posts/edit/${post.id}`}
+                    href={siteUrl(`/admin/posts/edit/${post.id}`)}
                   >
                     EDIT
                   </a>

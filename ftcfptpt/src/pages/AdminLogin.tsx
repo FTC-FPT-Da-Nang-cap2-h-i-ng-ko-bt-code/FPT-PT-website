@@ -1,3 +1,4 @@
+import { siteUrl } from "../site";
 import { useState } from "react";
 
 const ADMIN_PASSWORD = "ftcdanang";
@@ -12,7 +13,7 @@ function AdminLogin() {
     setLoading(true);
 
     if (password === ADMIN_PASSWORD) {
-      window.location.href = "/admin";
+      window.location.href = siteUrl("/admin");
       return;
     }
 
