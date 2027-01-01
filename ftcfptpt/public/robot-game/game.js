@@ -301,7 +301,7 @@ function settle(){
 /* ---------- 2b. Robot khác trên sân ---------- */
 // Thông số theo kiểu thiết kế mạnh của mùa, không phải bản sao CAD của đội nào. sg: độ tản khi bắn, feed: tốc độ chuyền
 const SPEC = {
-  own: { n: 'FPT 23321', d: 'Khung đen vàng, tháp xoay và một bánh bắn.', rpm: 312, acc: 5, t4: .95, sg: 1, m: 1, spin: .8, drop: 5, tur: 300, tap: 4 },
+  own: { n: 'Falcon', d: 'Khung thấp, hút bóng hai trục và tháp bắn xoay.', rpm: 312, acc: 5, t4: .95, sg: 1, m: 1, spin: .8, drop: 5, tur: 300, tap: 4 },
   mov: { n: 'Bắn khi đang chạy', d: 'Đầu hút rộng, mâm xoay tự bù vận tốc nên vừa chạy vừa bắn. Lấy ý từ 21229 Quality Control.', rpm: 400, acc: 6.5, t4: 1.2, sg: .9, m: 1, mov: 1 },
   fast: { n: 'Chuyền siêu nhanh', d: 'Khung gầm nhẹ, xả 4 bóng rất nhanh. Lấy ý từ 16010 Astra Machina.', rpm: 470, acc: 7.5, t4: .8, sg: 1.05, m: .9 },
   low: { n: 'Mâm xoay thấp', d: 'Cụm bắn thấp, đầu hút nâng được, lấy bóng ở FLOWER tốt. Lấy ý từ 16095 FatDragon.', rpm: 420, acc: 6.5, t4: 1, sg: .85, m: 1, fl: 1 },
@@ -499,32 +499,7 @@ function rod(a, b, r, c) { const A = new X.Vector3(...a), B = new X.Vector3(...b
 function plate(pts, holes, y, th, c) { const s = new X.Shape(pts.map(p => new X.Vector2(...p))); for (const h of holes) s.holes.push(new X.Path(h.map(p => new X.Vector2(...p)))); const g = new X.ExtrudeGeometry(s, { depth: th, bevelEnabled: false }); g.rotateX(Math.PI / 2); return mesh(g, c, 0, y + th / 2, 0); }
 const shrink = (t, k = .72) => { const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3; return t.map(p => [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k]); };
 const truss = (x0, x1, a, b, n) => { const h = [], w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const l = x0 + i * w, r = l + w; h.push(shrink([[l, a(l)], [r, a(r)], [l, b(l)]]), shrink([[r, a(r)], [r, b(r)], [l, b(l)]])); } return h; };
-let robot, chas, tur, camG, arm, wheels = [], flyM, held = [], hiveG = {}, ballM = [], markG = new X.Group(), tagM = [];
-function buildTeamBody(g) {
-  const C = "#f5ce46";
-  // Twin side fairings and a split rear bumper leave the intake and wheels clear.
-  const gold = '#f5ce46', carbon = '#17191d';
-  for (const side of [-1, 1]) {
-    const y = side * .153;
-    g.add(plate([[-.18,.114],[.12,.114],[.065,.174],[-.12,.214],[-.18,.18]],
-    [[[-.118,.136],[-.036,.136],[-.079,.172]]], y, .008, carbon));
-    g.add(rod([-.12,y,.21],[.065,y,.171],.012,gold),
-      rod([.065,y,.171],[.12,y,.115],.012,gold),
-      box(-.186,-.175,y-.021,y+.021,.032,.174,C));
-    const turret = g.getObjectByName('tur');
-    turret.add(plate([[-.094,.34],[.061,.25],[.081,.26],[-.066,.36],[-.094,.36]],
-    [], side*.089, .006, gold));
-  }
-  g.add(box(-.188,-.183,-.132,.132,.04,.195,carbon),
-      box(-.19,-.188,-.13,.13,.173,.188,C));
-  const badge = g.children.find(child => child.material?.map && child.geometry.type === 'PlaneGeometry');
-  if (badge) {
-    const rear = badge.clone();
-    rear.position.set(-.191,0,.108);
-    rear.rotation.set(Math.PI/2,-Math.PI/2,0);
-    g.add(rear);
-  }
-}
+let robot, tur, camG, arm, wheels = [], flyM, held = [], hiveG = {}, ballM = [], markG = new X.Group(), tagM = [];
 function build() {
   // sàn
   const c = document.createElement('canvas'); c.width = c.height = 1024; const q = c.getContext('2d'); q.fillStyle = '#6d737b'; q.fillRect(0, 0, 1024, 1024); const s = 1024 / 6; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { q.fillStyle = (i + j) % 2 ? '#686e76' : '#70767e'; q.fillRect(i * s, j * s, s, s); } q.strokeStyle = '#4b5057'; q.lineWidth = 2.5; for (let i = 1; i < 6; i++) for (const v of [0, 1]) { q.beginPath(); for (let t = 0; t <= 1024; t += 8) { const w = i * s + (Math.floor(t / 14) % 2 ? 4 : -4); v ? q.lineTo(w, t) : q.lineTo(t, w); } q.stroke(); }
@@ -542,22 +517,17 @@ function build() {
       TW.forEach((w, i) => { const id = (k === 'R' ? (sd > 0 ? 30 : 34) : (sd > 0 ? 42 : 38)) + i, cc = document.createElement('canvas'); cc.width = cc.height = 80; const z = cc.getContext('2d'); z.fillStyle = '#fff'; z.fillRect(0, 0, 80, 80); z.fillStyle = '#000'; z.fillRect(8, 8, 64, 64); z.fillStyle = '#fff'; let h = id * 7919; for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { h = h * 1103515245 + 12345 & 0x7fffffff; if (h >> 16 & 1) z.fillRect(16 + a * 8, 16 + b * 8, 8, 8); } const t = new X.Mesh(new X.PlaneGeometry(.103, .103), new X.MeshBasicMaterial({ map: new X.CanvasTexture(cc) })); t.rotation.x = Math.PI; t.position.set(sd * w, sd * TA, -1.62 * IN); g.add(t); }); }
     g.position.set(x0, 0, HV.z); sc.add(g); hiveG[k] = g; }
   // robot
-  robot = new X.Group(); chas = model('chas'); robot.add(chas); arm = new X.Group(); const am = model('arm'); am.position.set(-.1302, 0, -.1556); arm.add(am); arm.position.set(.1302, 0, .1556); robot.add(arm);
-  const gy = '#191919', a = x => .02, b = x => x > .07 ? .215 - (x - .07) * 1.1 : .215; for (const y of [-.112, .112]) robot.add(plate([[-.18, .015], [.15, .015], [.15, .127], [.07, .215], [-.18, .215]], truss(-.165, .13, x => .03, x => b(x) - .015, 3), y, .003, gy));
-  for (const y of [-.1725, .1725]) robot.add(plate([[-.18, .015], [.15, .015], [.15, .1], [.12, .115], [-.18, .115]], truss(-.165, .13, x => .028, x => .102, 5), y, .003, gy));
-  robot.add(box(-.18, .054, -.113, .113, .225, .229, '#4c525b'), box(-.183, -.18, -.11, .11, .016, .226, '#c9ced5'), box(-.16, -.09, -.09, .09, .03, .1, '#20242a'));
-  const pr = []; for (let x = 98; x <= 322; x += 8) pr.push([(220 - x) / 1000, [14.7, 15.9, 16.4, 16.9, 17.5, 18, 18.6, 19.1, 19.8, 20.8, 22.2, 24.2, 26.7, 29.7, 33.3, 37.4, 42.3, 48, 54.6, 62.3, 71.5, 82.1, 93.1, 104, 115, 126, 137.8, 152.8, 175.2][(x - 98) / 8] / 1000]); pr.push([-.105, .222]); robot.add(plate([...pr, ...pr.slice().reverse().map(p => [p[0] - .003, p[1] - .004])], [], 0, .18, '#eef1f4'));
-  robot.add(box(-.13, .02, -.145, -.116, .06, .175, '#17191d'), box(-.115, .005, -.1475, -.145, .085, .15, '#f5ce46'), box(-.17, -.145, .115, .17, .115, .2, '#f5ce46'), box(-.17, -.145, -.17, -.115, .115, .2, '#f5ce46'));
-  const lab = document.createElement('canvas'); lab.width = 512; lab.height = 128; const lz = lab.getContext('2d'); lz.fillStyle = '#f5ce46'; lz.fillRect(0, 0, 512, 128); lz.fillStyle = '#080808'; lz.font = '800 104px "Inter",Arial,sans-serif'; lz.textAlign = 'center'; lz.textBaseline = 'middle'; lz.fillText('23321', 256, 70); const lt = new X.CanvasTexture(lab); lt.encoding = X.sRGBEncoding; for (const g of [1, -1]) { const p = new X.Mesh(new X.PlaneGeometry(.2, .05), new X.MeshBasicMaterial({ map: lt })); p.position.set(-.02, g * .1755, .066); p.rotation.set(Math.PI / 2, g > 0 ? Math.PI : 0, 0); robot.add(p); }
-  for (const [x, y, m] of [[.094, .15, 1], [.094, -.15, -1], [-.125, .15, -1], [-.125, -.15, 1]]) { const w = new X.Group(); w.add(cylY(.036, .036, '#30343b', 0, 0, 0)); for (let i = 0; i < 9; i++) { const r = mesh(new X.CylinderGeometry(.0085, .0085, .044, 8), '#15171b'), t = i / 9 * 6.283, h = new X.Group(); r.position.set(.0435, 0, 0); r.rotation.x = m * Math.PI / 4; h.add(r); h.rotation.y = t; w.add(h); } w.position.set(x, y, .052); robot.add(w); wheels.push(w); }
-  tur = new X.Group(); tur.position.set(RB.tx, 0, 0); robot.add(tur); const ri = new X.Shape(); ri.absarc(0, 0, .109, 0, 6.2832); const ho = new X.Path(); ho.absarc(0, 0, .0725, 0, 6.2832, true); ri.holes.push(ho); tur.add(mesh(new X.ExtrudeGeometry(ri, { depth: .009, bevelEnabled: false, curveSegments: 48 }), '#e0a800', 0, 0, .229), model('tur'));
-  const tp = [[-.105, .255], [.055, .243], [.065, .256], [-.03, .34], [-.06, .34], [-.105, .3]]; for (const y of [-.059, .059]) tur.add(plate(tp, [shrink([[-.09, .262], [-.02, .258], [-.055, .325]], .62), shrink([[-.012, .258], [.045, .254], [-.028, .322]], .62)], y, .004, '#3b4048'));
-  for (const y of [-.081, .081]) tur.add(plate([[-.086, .356], [-.07, .356], [.078, .262], [.078, .246], [.05, .246], [-.086, .335]], [shrink([[-.06, .337], [-.01, .305], [-.02, .295]], .7), shrink([[0, .298], [.05, .266], [.03, .262]], .7)], y, .005, '#f5ce46'));
-  tur.add(plate([[.035, .244], [.045, .253], [.056, .264], [.064, .274], [.071, .272], [.056, .256], [.039, .244]], [], 0, .15, '#2a2d33')); flyM = cylY(.036, .032, '#1d1f24', -.027, 0, .325); flyM.add(cylY(.028, .034, '#3c4149', 0, 0, 0, 6)); tur.add(flyM); const mo = cylY(.019, .079, '#b9b6dd', -.085, -.008, .298); tur.add(mo);
-  camG = new X.Group(); camG.add(model('cam')); camG.position.set(-.0304, 0, .4167); tur.add(camG);
-  tur.name = 'tur'; camG.name = 'cam'; arm.name = 'arm'; flyM.name = 'fly'; wheels.forEach((w, i) => w.name = 'w' + i); cam.layers.enable(1);
-  buildTeamBody(robot);
-  sc.add(robot, markG, botG); const bg = pol(); for (let i = 0; i < 4; i++) { const m = new X.Mesh(bg, mat('#e9c21c')); m.visible = false; m.name = 'h' + i; robot.add(m); held.push(m); }
+  for (const [x, y, m] of [[.094, .15, 1], [.094, -.15, -1], [-.125, .15, -1], [-.125, -.15, 1]]) { const w = new X.Group(); w.add(cylY(.036, .036, '#30343b', 0, 0, 0)); for (let i = 0; i < 9; i++) { const r = mesh(new X.CylinderGeometry(.0085, .0085, .044, 8), '#15171b'), t = i / 9 * 6.283, h = new X.Group(); r.position.set(.0435, 0, 0); r.rotation.x = m * Math.PI / 4; h.add(r); h.rotation.y = t; w.add(h); } w.position.set(x, y, .052); wheels.push(w); }
+  wheels.forEach((w, i) => w.name = 'w' + i);
+  robot = makeRobot('mov', '#252932', true);
+  tur = robot.getObjectByName('tur');
+  flyM = robot.getObjectByName('fly');
+  camG = robot.getObjectByName('cam');
+  arm = robot.getObjectByName('arm');
+  held = [0,1,2,3].map(i => robot.getObjectByName('h' + i));
+  held.forEach(m => m.visible = false);
+  cam.layers.enable(1);
+  sc.add(robot, markG, botG);
 }
 let _pg; function pol() { return _pg || (_pg = new X.SphereGeometry(POL.r, 20, 14)); } const ng = new X.SphereGeometry(NEC.r, 20, 14), hole = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 256, 128); q.fillStyle = '#777'; for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { q.beginPath(); q.ellipse(i * 32 + (j % 2) * 16 + 8, 20 + j * 29, 7, 8, 0, 0, 7); q.fill(); } const t = new X.CanvasTexture(c); t.encoding = X.sRGBEncoding; return t; })(), bm = ['#f0c91f', '#e3262f', '#2148e0'].map(c => new X.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), map: hole, roughness: .55 }));
 function marks() {
@@ -569,33 +539,56 @@ function marks() {
 const botG = new X.Group(), visC = {};
 function label(t, c) { const k = document.createElement('canvas'); k.width = 512; k.height = 96; const q = k.getContext('2d'); q.font = '800 50px "Inter",Arial,sans-serif'; const w = Math.min(500, q.measureText(t).width + 44), x = (512 - w) / 2; q.fillStyle = c; q.beginPath(); q.moveTo(x + 20, 8); q.arcTo(x + w, 8, x + w, 88, 20); q.arcTo(x + w, 88, x, 88, 20); q.arcTo(x, 88, x, 8, 20); q.arcTo(x, 8, x + w, 8, 20); q.fill(); q.fillStyle = '#fff'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, 256, 51, 470); const m = new X.CanvasTexture(k); m.encoding = X.sRGBEncoding; const s = new X.Sprite(new X.SpriteMaterial({ map: m, depthTest: false, fog: false, sizeAttenuation: false })); s.scale.set(.24, .045, 1); s.position.z = .62; s.layers.set(1); s.renderOrder = 9; return s; }
 const alC = a => a === 'R' ? '#c8202a' : '#1d3fd6';
+function makeRobot(kind, C, player = false) {
+    const g = new X.Group(); const dk = '#2b3037', al = '#c9ced5', ac = player ? '#f5ce46' : { mov: '#19a05a', fast: '#7b46e0', low: '#0e97a8', dual: '#d13b86', def: '#59616c' }[kind], add = (...m) => g.add(...m), T = new X.Group(); T.name = 'tur'; T.position.set(RB.tx, 0, 0);
+    wheels.forEach(w => add(player ? w : w.clone(true)));
+    const hi = { mov: .12, fast: .085, low: .1, dual: .115, def: .15 }[kind];
+    for (const y of [-.1725, .1725]) add(plate([[-.18, .015], [.15, .015], [.15, hi - .02], [.12, hi], [-.18, hi]], kind === 'def' ? [] : truss(-.165, .13, x => .028, x => hi - .014, kind === 'fast' ? 7 : 5), y, .0045, C));
+    for (const y of [-.112, .112]) add(plate([[-.18, .015], [.15, .015], [.15, .1], [.08, .2], [-.18, .2]], truss(-.165, .13, x => .03, x => x > .07 ? .185 - (x - .07) * 1.2 : .185, 4), y, .003, dk));
+    if (kind !== 'dual') add(box(-.183, -.179, -.172, .172, .02, .062, C), box(-.182, -.179, -.112, .112, .185, .2, al)); add(box(-.17, -.1, -.1, .1, .03, .09, '#20242a'));
+    const roll = (x, z, R, c, n = 7) => { add(cylY(.006, .33, al, x, 0, z, 8)); for (let i = 0; i < n; i++) add(cylY(R, .02, c, x, -.138 + i * .276 / (n - 1), z, 16)); }, armP = (x0, x1, z0, z1) => { for (const y of [-.16, .16]) add(plate([[x0, z0 - .014], [x1, z1 - .012], [x1 + .012, z1], [x1, z1 + .012], [x0, z0 + .014]], [], y, .005, ac)); };
+    if (player) {
+      const intake = new X.Group();
+      intake.name = 'arm';
+      intake.position.set(.1, 0, .14);
+      for (const y of [-.16,.16]) intake.add(rod([0,y,0],[.096,y,-.068],.018,ac));
+      for (const [x,z,color] of [[.096,-.068,ac],[.028,-.04,dk]]) {
+        intake.add(cylY(.006,.33,al,x,0,z,8));
+        for (let i=0;i<8;i++) intake.add(cylY(.027,.024,color,x,(i-3.5)*.039,z,16));
+      }
+      add(intake, box(-.18,-.176,-.155,.155,.114,.19,dk),
+          box(-.181,-.176,-.155,.155,.18,.19,ac));
+    } else if (kind === 'mov') { armP(.08, .2, .14, .07); roll(.196, .072, .03, ac, 8); roll(.128, .1, .022, '#30343b', 8); add(box(.02, .024, -.1, .1, .05, .2, ac)); }
+    if (kind === 'fast') { armP(.1, .2, .1, .07); roll(.2, .068, .026, '#30343b', 6); roll(.145, .09, .018, ac, 9); for (const s of [-1, 1]) for (const x of [-.125, .094]) add(cylY(.018, .07, '#b9bcc4', x, s * .09, .052, 20)); for (const y of [-.06, 0, .06]) add(box(-.075, -.069, y - .005, y + .005, .05, .235, ac)); }
+    if (kind === 'low') { armP(.02, .205, .175, .075); roll(.2, .07, .032, ac, 5); add(cylY(.01, .3, al, .02, 0, .175, 12)); }
+    if (kind === 'dual') { for (const s of [1, -1]) { const q = new X.Group(), n = g.children.length; armP(.09, .2, .125, .07); roll(.196, .07, .028, ac, 6); q.add(...g.children.slice(n)); if (s < 0) { q.rotation.z = Math.PI; q.position.x = .026; } g.add(q); } }
+    if (kind === 'def') { add(plate([[.13, .02], [.226, .02], [.226, .035], [.15, .16], [.13, .16]], [], 0, .33, C)); for (let i = 0; i < 6; i++) { const m = box(-.012, .012, -.03, .03, -.001, .003, i % 2 ? '#f2c230' : '#17191d'); m.scale.set(1.9, 1, 1); m.position.set(-.16 + i * .045, 0, .213); g.add(m); } roll(.215, .05, .018, '#30343b', 9); add(box(-.18, .1, -.17, .17, .2, .206, dk)); }
+    // cụm bắn
+    const top = { mov: .355, fast: .345, low: .3, dual: .375, def: .33 }[kind], bz = .215, ex = top - .055;
+    if (kind !== 'dual') { const ri = new X.Shape(); ri.absarc(0, 0, .105, 0, 6.2832); const ho = new X.Path(); ho.absarc(0, 0, .072, 0, 6.2832, true); ri.holes.push(ho); T.add(mesh(new X.ExtrudeGeometry(ri, { depth: .01, bevelEnabled: false, curveSegments: 40 }), ac, 0, 0, bz)); }
+    for (const y of [-.056, .056]) T.add(plate([[-.085, bz], [.06, bz], [.066, bz + .04], [.03, top], [-.06, top], [-.085, top - .04]], [shrink([[-.07, bz + .012], [.045, bz + .012], [-.04, top - .02]], .6)], y, .005, kind === 'low' ? ac : dk));
+    const hood = []; for (let i = 0; i <= 10; i++) { const t = (200 - i * 15) * D; hood.push([-.005 + Math.cos(t) * .073, ex - .012 + Math.sin(t) * .073]); } T.add(plate([...hood, ...hood.slice().reverse().map(p => [-.005 + (p[0] + .005) * .94, ex - .012 + (p[1] - ex + .012) * .94])], [], 0, .108, kind === 'fast' ? '#e9edf2' : al));
+    const fw = new X.Group(); fw.name = 'fly'; fw.position.set(-.005, 0, ex - .012); fw.add(cylY(.034, .05, '#1d1f24', 0, 0, 0), cylY(.026, .096, kind === 'mov' || kind === 'low' ? '#a9791f' : '#8b929c', 0, 0, 0, 6)); T.add(fw, cylY(.018, .07, '#b9bcc4', -.06, -.095, bz + .045, 20));
+    if (kind === 'dual') T.add(cylY(.024, .08, ac, .052, 0, ex + .012, 18), box(-.09, -.084, -.06, .06, .03, top, al));
+    if (player) {
+      const camera = new X.Group();
+      camera.name = 'cam';
+      camera.position.set(-.0304,0,.4167);
+      camera.add(box(-.028,.022,-.032,.032,-.022,.016,dk),
+                 cylY(.009,.015,'#7fd1ff',.022,0,-.01,12));
+      T.add(camera,box(-.055,-.044,-.012,.012,top,.4,ac));
+    } else T.add(box(-.075, -.05, -.046, .046, top + .004, top + .042, '#15171b'), cylY(.008, .012, '#7fd1ff', -.048, 0, top + .023, 12));
+    add(T);
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const q = cv.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 256, 64); q.fillStyle = C; q.font = '800 44px Arial'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(player ? 'FALCON' : { mov: 'CHẠY-BẮN', fast: 'NHANH', low: 'THẤP', dual: 'HAI ĐẦU', def: 'THỦ' }[kind], 128, 34, 240); const tx = new X.CanvasTexture(cv); tx.encoding = X.sRGBEncoding; for (const s of [1, -1]) { const p = new X.Mesh(new X.PlaneGeometry(.13, .0325), new X.MeshBasicMaterial({ map: tx })); p.position.set(-.02, s * .1762, .062); p.rotation.set(Math.PI / 2, s > 0 ? Math.PI : 0, 0); g.add(p); }
+    for (let i = 0; i < 4; i++) { const m = new X.Mesh(pol(), mat('#e9c21c')); m.name = 'h' + i; g.add(m); }
+    return g;
+}
 function visual(r) {
   const key = r.k + r.al + r.ix + (r.nm || ''); if (visC[key]) return visC[key];
   let g; const C = alC(r.al);
   if (r.k === 'own') { g = robot.clone(true); g.add(box(-.178, -.05, -.176, .176, .2, .212, C)); }
   else {
-    g = new X.Group(); const dk = '#2b3037', al = '#c9ced5', ac = { mov: '#19a05a', fast: '#7b46e0', low: '#0e97a8', dual: '#d13b86', def: '#59616c' }[r.k], add = (...m) => g.add(...m), T = new X.Group(); T.name = 'tur'; T.position.set(RB.tx, 0, 0);
-    wheels.forEach(w => add(w.clone(true)));
-    const hi = { mov: .12, fast: .085, low: .1, dual: .115, def: .15 }[r.k];
-    for (const y of [-.1725, .1725]) add(plate([[-.18, .015], [.15, .015], [.15, hi - .02], [.12, hi], [-.18, hi]], r.k === 'def' ? [] : truss(-.165, .13, x => .028, x => hi - .014, r.k === 'fast' ? 7 : 5), y, .0045, C));
-    for (const y of [-.112, .112]) add(plate([[-.18, .015], [.15, .015], [.15, .1], [.08, .2], [-.18, .2]], truss(-.165, .13, x => .03, x => x > .07 ? .185 - (x - .07) * 1.2 : .185, 4), y, .003, dk));
-    if (r.k !== 'dual') add(box(-.183, -.179, -.172, .172, .02, .062, C), box(-.182, -.179, -.112, .112, .185, .2, al)); add(box(-.17, -.1, -.1, .1, .03, .09, '#20242a'));
-    const roll = (x, z, R, c, n = 7) => { add(cylY(.006, .33, al, x, 0, z, 8)); for (let i = 0; i < n; i++) add(cylY(R, .02, c, x, -.138 + i * .276 / (n - 1), z, 16)); }, armP = (x0, x1, z0, z1) => { for (const y of [-.16, .16]) add(plate([[x0, z0 - .014], [x1, z1 - .012], [x1 + .012, z1], [x1, z1 + .012], [x0, z0 + .014]], [], y, .005, ac)); };
-    if (r.k === 'mov') { armP(.08, .2, .14, .07); roll(.196, .072, .03, ac, 8); roll(.128, .1, .022, '#30343b', 8); add(box(.02, .024, -.1, .1, .05, .2, ac)); }
-    if (r.k === 'fast') { armP(.1, .2, .1, .07); roll(.2, .068, .026, '#30343b', 6); roll(.145, .09, .018, ac, 9); for (const s of [-1, 1]) for (const x of [-.125, .094]) add(cylY(.018, .07, '#b9bcc4', x, s * .09, .052, 20)); for (const y of [-.06, 0, .06]) add(box(-.075, -.069, y - .005, y + .005, .05, .235, ac)); }
-    if (r.k === 'low') { armP(.02, .205, .175, .075); roll(.2, .07, .032, ac, 5); add(cylY(.01, .3, al, .02, 0, .175, 12)); }
-    if (r.k === 'dual') { for (const s of [1, -1]) { const q = new X.Group(), n = g.children.length; armP(.09, .2, .125, .07); roll(.196, .07, .028, ac, 6); q.add(...g.children.slice(n)); if (s < 0) { q.rotation.z = Math.PI; q.position.x = .026; } g.add(q); } }
-    if (r.k === 'def') { add(plate([[.13, .02], [.226, .02], [.226, .035], [.15, .16], [.13, .16]], [], 0, .33, C)); for (let i = 0; i < 6; i++) { const m = box(-.012, .012, -.03, .03, -.001, .003, i % 2 ? '#f2c230' : '#17191d'); m.scale.set(1.9, 1, 1); m.position.set(-.16 + i * .045, 0, .213); g.add(m); } roll(.215, .05, .018, '#30343b', 9); add(box(-.18, .1, -.17, .17, .2, .206, dk)); }
-    // cụm bắn
-    const top = { mov: .355, fast: .345, low: .3, dual: .375, def: .33 }[r.k], bz = .215, ex = top - .055;
-    if (r.k !== 'dual') { const ri = new X.Shape(); ri.absarc(0, 0, .105, 0, 6.2832); const ho = new X.Path(); ho.absarc(0, 0, .072, 0, 6.2832, true); ri.holes.push(ho); T.add(mesh(new X.ExtrudeGeometry(ri, { depth: .01, bevelEnabled: false, curveSegments: 40 }), ac, 0, 0, bz)); }
-    for (const y of [-.056, .056]) T.add(plate([[-.085, bz], [.06, bz], [.066, bz + .04], [.03, top], [-.06, top], [-.085, top - .04]], [shrink([[-.07, bz + .012], [.045, bz + .012], [-.04, top - .02]], .6)], y, .005, r.k === 'low' ? ac : dk));
-    const hood = []; for (let i = 0; i <= 10; i++) { const t = (200 - i * 15) * D; hood.push([-.005 + Math.cos(t) * .073, ex - .012 + Math.sin(t) * .073]); } T.add(plate([...hood, ...hood.slice().reverse().map(p => [-.005 + (p[0] + .005) * .94, ex - .012 + (p[1] - ex + .012) * .94])], [], 0, .108, r.k === 'fast' ? '#e9edf2' : al));
-    const fw = new X.Group(); fw.name = 'fly'; fw.position.set(-.005, 0, ex - .012); fw.add(cylY(.034, .05, '#1d1f24', 0, 0, 0), cylY(.026, .096, r.k === 'mov' || r.k === 'low' ? '#a9791f' : '#8b929c', 0, 0, 0, 6)); T.add(fw, cylY(.018, .07, '#b9bcc4', -.06, -.095, bz + .045, 20));
-    if (r.k === 'dual') T.add(cylY(.024, .08, ac, .052, 0, ex + .012, 18), box(-.09, -.084, -.06, .06, .03, top, al));
-    T.add(box(-.075, -.05, -.046, .046, top + .004, top + .042, '#15171b'), cylY(.008, .012, '#7fd1ff', -.048, 0, top + .023, 12)); add(T);
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const q = cv.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 256, 64); q.fillStyle = C; q.font = '800 44px Arial'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText({ mov: 'CHẠY-BẮN', fast: 'NHANH', low: 'THẤP', dual: 'HAI ĐẦU', def: 'THỦ' }[r.k], 128, 34, 240); const tx = new X.CanvasTexture(cv); tx.encoding = X.sRGBEncoding; for (const s of [1, -1]) { const p = new X.Mesh(new X.PlaneGeometry(.13, .0325), new X.MeshBasicMaterial({ map: tx })); p.position.set(-.02, s * .1762, .062); p.rotation.set(Math.PI / 2, s > 0 ? Math.PI : 0, 0); g.add(p); }
-    for (let i = 0; i < 4; i++) { const m = new X.Mesh(pol(), mat('#e9c21c')); m.name = 'h' + i; g.add(m); }
+    g = makeRobot(r.k, C);
   }
   const f = n => g.getObjectByName(n); g.add(label(r.nm || r.sp.n, C));
   return visC[key] = { g, al: r.al, tur: f('tur'), cam: f('cam'), arm: f('arm'), fly: f('fly'), w: [0, 1, 2, 3].map(i => f('w' + i)), h: [0, 1, 2, 3].map(i => f('h' + i)) };
@@ -672,7 +665,7 @@ const TAB = (() => {
   function paint(id, c) { const e = inp[id + '.' + c]; if (!e) return; const v = val(id, c); if (document.activeElement !== e) e.value = v; e.classList.toggle('chg', Math.abs(v - DEF[id][c]) > 1e-6); }
   function apply() { let ch = false; for (const id of ids) for (const c of colsOf(id)) { const d = docs[id], oldDefault = id==='own' && d && ({tur:195,t4:1.5,spin:1.2})[c]===d[c];
     const v = !oldDefault && d && Number.isFinite(d[c]) ? d[c] : DEF[id][c]; if (Math.abs(v - val(id, c)) > 1e-6) { put(id, c, v); ch = true; } paint(id, c); } line(); return ch; }
-  function line() { $('tbsum').textContent = `23321 bắn 4 quả trong ${fmt(val('own', 't4'))} giây, trục bánh ${fmt(val('own', 'rpm'))} vòng/phút.`; }
+  function line() { $('tbsum').textContent = `Falcon bắn 4 quả trong ${fmt(val('own', 't4'))} giây, trục bánh ${fmt(val('own', 'rpm'))} vòng/phút.`; }
   function saveRow(id, c, v) {
     put(id, c, v); paint(id, c); line(); if (!db || !can) return; st('Đang lưu…');
     const all = {}; for (const k of colsOf(id)) all[k] = val(id, k); docs[id] = all;
@@ -684,7 +677,7 @@ const TAB = (() => {
   const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
   function grid(host, rows, cols) { const t = $(host), h = el('tr'); h.append(el('th', '')); for (const c of cols) { const q = el('th', F[c][1]); q.append(el('small', F[c][2])); h.append(q); } const H = el('thead'); H.append(h); const b = el('tbody'); for (const [id, n] of rows) { const r = el('tr'), q = el('th', n, 'name'); q.scope = 'row'; r.append(q); for (const c of cols) { const d = el('td'); d.append(cell(id, c, n)); r.append(d); } b.append(r); } t.replaceChildren(H, b); }
   async function init() {
-    const b = el('tbody'); for (const c of OWN) { const r = el('tr'), n = el('th', F[c][1], 'name'), d = el('td'); n.scope = 'row'; n.append(el('small', NOTE[c])); d.append(cell('own', c, 'Robot 23321'), el('span', F[c][2])); r.append(n, d); b.append(r); } $('tOwn').replaceChildren(b);
+    const b = el('tbody'); for (const c of OWN) { const r = el('tr'), n = el('th', F[c][1], 'name'), d = el('td'); n.scope = 'row'; n.append(el('small', NOTE[c])); d.append(cell('own', c, 'Robot Falcon'), el('span', F[c][2])); r.append(n, d); b.append(r); } $('tOwn').replaceChildren(b);
     grid('tBot', Object.entries(SPEC).filter(([k]) => k !== 'own').map(([k, q]) => [k, q.n]), BOT); grid('tLev', Object.entries(LV).map(([k, q]) => ['lv-' + k, q.n]), LEV);
     apply(); $('tbopen').onclick = () => { $('tbd').classList.remove('hide'); $('tbx').focus(); }; $('tbx').onclick = () => { $('tbd').classList.add('hide'); $('tbopen').focus(); };
     let ask = 0; $('tbre').onclick = async () => { const B = $('tbre'); if (!ask) { ask = 1; B.textContent = 'Bấm lần nữa để trả hết về số gốc'; setTimeout(() => { ask = 0; B.textContent = 'Trả về số gốc'; }, 4000); return; } ask = 0; B.textContent = 'Trả về số gốc'; try { for (const id of Object.keys(docs)) await db.doc('params/' + id).delete(); st('Đã trả về số gốc.', 'ok'); } catch (e) { st('Chưa trả về được, thử lại.', 'no'); } };
