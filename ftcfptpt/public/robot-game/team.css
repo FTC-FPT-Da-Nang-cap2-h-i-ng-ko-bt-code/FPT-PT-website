@@ -35,3 +35,10 @@
 #menu #tbs h2 { margin:0 }
 @media(max-width:760px) { #menu { width:100%; padding:18px } }
 @media(max-width:420px) { #rbs label { grid-template-columns:1fr } #rbs small { grid-column:1 } }
+.competitive { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+#menu .competitive button { margin:0; font-weight:700; background:#222; border:1px solid #f5ce46; color:#f5ce46; padding:8px }
+#menu .competitive button:hover { background:#f5ce46; color:#080808 }
+:is(#ranking,#duelDialog) header { background:#101010; border-bottom:3px solid #f5ce46 }
+:is(#ranking,#duelDialog) .pri { background:#f5ce46; color:#080808 }
+:is(#ranking,#duelDialog) th { background:#eee }
+:is(#ranking,#duelDialog) .mine { background:#fff3bb }

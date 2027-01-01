@@ -59,9 +59,10 @@ details{background:#ffffff40;border-radius:8px;padding:10px 14px}summary{font-we
   <header><span class="team">FTC &nbsp; / &nbsp; 23321 FPT ĐÀ NẴNG</span>
     <h1>Tập lái robot<span>.</span></h1>
     <button class="dk" data-bindings>Phím điều khiển</button>
-    <button id="rankOpen" hidden>Ranking</button>
+    
   </header>
   <p id="load">Đang dựng sân và robot…</p>
+  <section><h2>Thi đấu xếp hạng</h2><div class="competitive"><button id="rankOpen">Ranking đơn</button><button id="duelOpen">Elo 1v1</button></div></section>
   <section><h2>Chọn liên minh</h2><div class="seg" id="al"><button data-a="R">Liên minh đỏ</button><button data-a="B">Liên minh xanh</button></div></section>
   <section><h2>Chọn bài tập</h2><div id="ms"></div>
     <button id="more" aria-expanded="false" aria-controls="ms">Xem tất cả bài tập ↓</button></section>
@@ -78,7 +79,7 @@ details{background:#ffffff40;border-radius:8px;padding:10px 14px}summary{font-we
     <label>Đối thủ 2 <select id="op2"></select><small id="op2d"></small></label></div>
     <div class="seg" id="lv" role="group" aria-label="Độ mạnh của robot máy"><button data-a="e">Dễ</button><button data-a="m">Vừa</button><button data-a="h">Mạnh</button><button data-a="x">Rất mạnh</button><button data-a="c">Vô địch</button></div></details>
   <details><summary>Chơi cùng đồng đội</summary><section id="net">
-    <button hidden id="duelOpen" class="pri">Elo 1v1 · Ghép trận / Tạo phòng</button>
+    
     <p class="sub">Tạo phòng hoặc nhập mã 4 số để tham gia.</p>
     <label class="fld">Tên của bạn <input id="nick" type="text" maxlength="14" autocomplete="off" placeholder="Ví dụ: Huy"></label>
     <div class="row2"><button id="rnew" class="dk" disabled>Tạo phòng</button><input id="rcode" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Mã phòng" aria-label="Mã phòng 4 chữ số"><button id="rgo" class="dk" disabled>Vào phòng</button></div>
@@ -236,6 +237,6 @@ body.tch #goal{top:auto;bottom:14px;left:50%;transform:translateX(-50%);width:ca
 <script src="duel.js?v=remember1"></script>
 <script src="rules.js?v=tu15-1"></script>
 <script src="game.js?v=23321"></script>
-<link rel="stylesheet" href="team.css">
+<link rel="stylesheet" href="team.css?v=rank-1">
 </body>
 </html>
