@@ -2,7 +2,7 @@ import { siteUrl } from "../site";
 import "./RobotGame.css";
 
 export default function RobotGame() {
-  const game = siteUrl("/robot-game/index.html");
+  const game = siteUrl("/robot-game/index.html?v=49d8626");
   return (
     <div className="robot-game">
       <nav aria-label="Điều hướng trò chơi">
