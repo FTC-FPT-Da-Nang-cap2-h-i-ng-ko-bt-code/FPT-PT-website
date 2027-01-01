@@ -1,0 +1,11 @@
+#bindings{width:min(700px,94vw);max-height:92dvh;border:0;border-radius:20px;background:#f4f6fa;color:#152437;padding:0;box-shadow:0 24px 90px #00112366;overflow:auto}
+#bindings::backdrop{background:#071427b8;backdrop-filter:blur(5px)}
+#bindings header,#bindings footer{background:white;padding:16px 20px;position:sticky;top:0;z-index:1}
+#bindings footer{top:auto;bottom:0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#bindings h2{margin:0;font-size:22px}#bindHint{margin:6px 0 0;font-size:14px}
+#bindGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:7px}
+#bindGrid button{display:flex;align-items:center;justify-content:space-between;color:#172a42;background:white;border:1px solid #dce3ee;text-align:left;padding:8px 12px;font-size:14px;border-radius:10px}
+#bindGrid button:hover,#bindGrid button[aria-pressed=true]{border-color:#ff6a13;background:#fff1e6}
+#bindGrid kbd{background:#e8edf4;border-radius:6px;padding:6px;min-width:32px;text-align:center;font:bold 14px monospace}
+#bindReset{margin-right:auto}#menu [data-bindings]{margin-top:12px}
+@media(max-width:520px){#bindGrid{grid-template-columns:1fr}#bindings footer button{font-size:13px;padding:9px}}

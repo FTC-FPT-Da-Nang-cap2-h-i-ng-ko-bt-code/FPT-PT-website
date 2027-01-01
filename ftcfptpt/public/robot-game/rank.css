@@ -1,0 +1,25 @@
+#rankOpen{background:#172941;color:white;margin-top:10px;max-width:100%;overflow-wrap:anywhere}
+:is(#ranking,#duelDialog){color:#192942;background:white;border:0;border-radius:18px;width:min(580px,94vw);max-height:90dvh;padding:0;box-shadow:0 30px 90px #06182b55}
+:is(#ranking,#duelDialog)::backdrop{background:#071427b8;backdrop-filter:blur(4px)}
+:is(#ranking,#duelDialog) header{background:#152941;color:white;padding:20px 22px;border-top:5px solid var(--or)}
+:is(#ranking,#duelDialog) h2{font-size:23px;margin:0;color:white}
+:is(#ranking,#duelDialog) p,#rankResult p{margin:6px 0;font-size:14px}
+:is(#rankClose,#duelClose){float:right;background:#ffffff19;color:white;font-size:20px;width:44px}
+:is(#ranking,#duelDialog) article{padding:18px}
+:is(#ranking,#duelDialog) nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+:is(#ranking,#duelDialog) [hidden],#rankResult[hidden]{display:none!important}
+:is(#ranking,#duelDialog) button:disabled{opacity:.46;cursor:default}
+#rankPlayer{font-weight:800;overflow-wrap:anywhere}
+#rankNotice{color:#9e4104}
+:is(#ranking,#duelDialog) table{width:100%;border-collapse:collapse;font-size:14px}
+:is(#ranking,#duelDialog) th,:is(#ranking,#duelDialog) td{text-align:left;padding:9px 6px;border-bottom:1px solid #dee4ec;overflow-wrap:anywhere}
+:is(#ranking,#duelDialog) th{background:#edf2f8}
+:is(#ranking,#duelDialog) .mine{background:#fff0dc;font-weight:800}
+#rankResult{margin-bottom:14px}
+
+#duelOpen{width:100%;margin:8px 0}
+#duelActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#duelCode{width:100%;padding:10px;border:1px solid #b7c5d3;border-radius:8px;font-weight:bold;letter-spacing:2px}
+#duelMsg{font-weight:700;color:#1450ab;padding:10px 0}
+#duelDialog nav{justify-content:space-between;align-items:center}
+#duelDialog button{padding:8px 14px}

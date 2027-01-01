@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>23321 FPT Đà Nẵng</title>
+<meta name="description" content="Mô phỏng 3D tập lái robot FTC mùa BIOBUZZ của đội 23321 FPT Đà Nẵng. Người chơi lái robot mecanum trên sân bằng tay cầm, bàn phím hoặc màn hình cảm ứng: hút bóng, ngắm bằng Limelight, bắn vào HIVE, chạy cổng tính giờ, đấu với robot máy năm mức khó hoặc vào chung phòng để cùng liên minh hay đối kháng với đồng đội. Có bảng thông số chung, sửa là trang đổi theo. Practice driving simulator, robot game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--or:#ff6a13;--ink:#14181f;--pa:#ffffff;--mu:#5a6472;--li:#d9dfe7;--bl:#1653d6;--gr:#12894a;--rd:#d3222a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#dbe2ea;color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="bindings.css">
+<link rel="stylesheet" href="rank.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Khung nhìn 3D của sân đấu"></canvas>
+
+<style>
+#menu{position:fixed;inset:0 auto 0 0;width:min(560px,100%);background:var(--or);color:#1a0d04;overflow-y:auto;padding:28px 30px 34px;display:flex;flex-direction:column;gap:18px}
+#menu h1{margin:0;font-size:clamp(34px,5.4vw,52px);line-height:1.04;font-weight:800;letter-spacing:-.02em}
+#menu .sub{margin:6px 0 0;font-size:17px;font-weight:600}
+#menu h2{font-size:17px;margin:4px 0 8px;font-weight:800}
+#ms{display:grid;gap:8px}
+#ms button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:start;background:#fff;color:var(--ink);padding:11px 14px}
+#ms button:hover{background:#ffe9da}
+#ms b{font-weight:800}#ms span{grid-column:1;color:var(--mu);font-size:14px;line-height:1.35}
+#ms i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:15px;text-align:end;white-space:nowrap}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:#ffffff66;font-weight:600;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#rsum{display:block;font-weight:400;font-size:14px;line-height:1.4}#rbs{display:grid;gap:10px;margin:12px 0 10px}#rbs label{display:grid;grid-template-columns:96px minmax(0,1fr);gap:3px 10px;align-items:center;font-weight:600;font-size:15px}#rbs select{min-height:44px;border:0;border-radius:8px;background:#fff;color:var(--ink);padding:0 10px;width:100%;font-weight:600}#rbs small{grid-column:2;font-weight:400;font-size:13px;line-height:1.35}
+#set{display:grid;gap:12px}
+#set label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;font-weight:600;font-size:15px}
+#set input[type=range]{grid-column:1/3;width:100%;accent-color:var(--ink);height:28px}
+#set input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink)}
+#set small{grid-column:1/3;font-weight:400;font-size:13px;line-height:1.35}
+details{background:#ffffff40;border-radius:8px;padding:10px 14px}summary{font-weight:800;cursor:pointer;min-height:28px}
+#keys{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}#keys td,#keys th{padding:6px 4px;border-top:1px solid #1a0d0433;text-align:start;vertical-align:top}
+#gpst{font-weight:600;font-size:15px;margin:0}
+#menu p{margin:0}
+#lv{flex-wrap:wrap}#lv button{flex:1 1 86px}
+.dk{background:var(--ink);color:#fff;font-weight:800;padding:0 16px}.dk:disabled{background:#1a0d0433;color:#1a0d04}
+#net,#tbs{background:#ffffff40;border-radius:8px;padding:12px 14px 14px;display:grid;gap:10px}#net h2,#tbs h2{margin:0}
+#net input{min-height:44px;border:0;border-radius:8px;background:#fff;color:var(--ink);padding:0 12px;width:100%;font-weight:600}
+.fld{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;font-weight:600;font-size:15px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 108px minmax(0,1fr);gap:6px}#rcode{text-align:center}
+#netst{font-size:14px;line-height:1.4}#netst.no{font-weight:800}#netst:empty{display:none}#rlist{display:grid;gap:6px}#rlist:empty{display:none}
+#rlist button{background:#fff;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;text-align:start}#rlist span{font-size:14px;color:var(--mu)}
+@media(max-width:600px){#menu{padding:20px 18px 28px}}@media(max-width:420px){.row2{grid-template-columns:1fr 1fr}#rnew{grid-column:1/3}}
+</style>
+<main id="menu">
+  <header><h1>23321 FPT Đà Nẵng</h1><p class="sub">Mô phỏng tập lái robot, mùa giải BIOBUZZ</p><button class="dk" data-bindings>⌨　Cài đặt bàn phím</button> <button id="rankOpen" class="dk">Ranking đơn</button></header>
+  <p id="load">Đang dựng sân và robot…</p>
+  <section><h2>Đội của bạn</h2><div class="seg" id="al"><button data-a="R">Liên minh đỏ</button><button data-a="B">Liên minh xanh</button></div></section>
+  <details id="rdt"><summary>Chọn robot khi đấu<span id="rsum"></span></summary><div id="rbs">
+    <label>Đồng minh <select id="mate"></select><small id="mated"></small></label>
+    <label>Đối thủ 1 <select id="op1"></select><small id="op1d"></small></label>
+    <label>Đối thủ 2 <select id="op2"></select><small id="op2d"></small></label></div>
+    <div class="seg" id="lv" role="group" aria-label="Độ mạnh của robot máy"><button data-a="e">Dễ</button><button data-a="m">Vừa</button><button data-a="h">Mạnh</button><button data-a="x">Rất mạnh</button><button data-a="c">Vô địch</button></div></details>
+  <section id="net"><h2>Chơi cùng đồng đội</h2>
+    <button id="duelOpen" class="pri">Elo 1v1 · Ghép trận / Tạo phòng</button>
+    <p class="sub">Phòng thường 4 số bên dưới không tính Elo.</p>
+    <label class="fld">Tên của bạn <input id="nick" type="text" maxlength="14" autocomplete="off" placeholder="Ví dụ: Huy"></label>
+    <div class="row2"><button id="rnew" class="dk" disabled>Tạo phòng</button><input id="rcode" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Mã phòng" aria-label="Mã phòng 4 chữ số"><button id="rgo" class="dk" disabled>Vào phòng</button></div>
+    <p id="netst" role="status">Đang nối…</p><div id="rlist"></div></section>
+  <section id="tbs"><h2>Bảng thông số của đội</h2><p id="tbsum"></p><button id="tbopen" class="dk">Mở bảng thông số</button></section>
+  <section><h2>Chọn bài tập</h2><div id="ms"></div></section>
+  <p id="gpst">Chưa thấy tay cầm. Cắm vào rồi bấm một nút bất kỳ.</p>
+  <details open><summary>Phím điều khiển</summary>
+    <table id="keys"><thead><tr><th>Việc</th><th>Tay cầm</th><th>Bàn phím</th></tr></thead><tbody id="kb"></tbody></table></details>
+  <details><summary>Cài đặt trên máy này</summary><div id="set" style="margin-top:12px">
+    <label>Lái theo sân (field-centric) <input id="fc" type="checkbox"><small>Tắt: đẩy cần lên là robot đi về phía đầu hút bóng.</small></label>
+    <label>Âm thanh <input id="snd" type="checkbox"></label>
+    <label>Bóng đổ (tắt nếu máy yếu) <input id="shd" type="checkbox"></label>
+  </div></details>
+  <p>Sản phẩm của đội FTC 23321 FPT Đà Nẵng. Sân dựng theo CAD chính thức của FIRST, robot của đội theo bản vẽ thật. Các robot khác tự vẽ theo ý tưởng của những thiết kế mạnh trong mùa, thông số là ước lượng để tập.</p>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;background:var(--ink);color:#fff;border-radius:10px;overflow:hidden;font-weight:800}
+#top div{padding:6px 18px;text-align:center;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+#top small{display:block;font-size:13px;font-weight:600;opacity:.85}
+#top #tb{background:var(--or);color:#1a0d04}
+#goal{position:absolute;top:12px;left:12px;max-width:min(330px,42vw);background:#fff;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.4}
+#goal b{display:block;font-size:16px}
+#btns{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+#btns button{background:#fff;padding:0 14px;font-weight:600;font-size:15px}
+#pan{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:10px;padding:12px 14px;width:310px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 14px;align-items:center}
+#dial{width:96px;height:96px}
+#pan p{margin:0;font-size:14px;line-height:1.35;display:flex;justify-content:space-between;gap:8px}
+#pan p b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:12px;background:var(--li);border-radius:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--rd);width:0}.bar u{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+#balls{display:flex;gap:5px}#balls i{width:20px;height:20px;border-radius:50%;background:var(--li)}#balls i.on{background:#e9c21c;box-shadow:inset 0 0 0 2px #8f7300}
+#lim{grid-column:1/3;border-radius:6px;padding:5px 10px;font-weight:600;font-size:14px;background:var(--li)}
+#lim.ok{background:var(--gr);color:#fff}#lim.no{background:#ffe0d0}
+#pip{position:absolute;right:12px;bottom:12px;border:3px solid #fff;border-radius:6px;color:#fff;font-weight:600;font-size:13px}
+#pip span{position:absolute;left:0;bottom:100%;background:#fff;color:var(--ink);padding:2px 8px;border-radius:6px 6px 0 0}
+#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:9px 18px;font-weight:600;opacity:0;transition:opacity .2s;max-width:86vw;text-align:center}
+#toast.on{opacity:1}#toast.bad{background:var(--rd)}#toast.good{background:var(--gr)}
+#cd{position:absolute;inset:0;display:grid;place-items:center;font-size:min(30vw,220px);font-weight:800;color:var(--or);-webkit-text-stroke:3px var(--ink)}
+.dlg{position:fixed;inset:0;display:grid;place-items:center;background:#14181f99;padding:16px}
+.dlg>div{background:#fff;border-radius:12px;padding:24px 26px;width:min(460px,100%);max-height:92vh;overflow:auto}
+.dlg h2{margin:0 0 4px;font-size:32px;line-height:1.1;font-weight:800}
+.dlg dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:14px 0;font-size:16px}.dlg dt{color:var(--mu)}.dlg dd{margin:0;font-weight:800;text-align:end}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 130px;font-weight:800;background:var(--li);padding:0 14px}.row .pri{background:var(--or)}
+#touch{position:absolute;inset:0}
+.stk{position:absolute;bottom:18px;width:132px;height:132px;border-radius:50%;background:#ffffffa0;border:2px solid var(--ink);pointer-events:auto;touch-action:none}
+.stk i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--ink)}
+#s1{left:16px}#s2{right:16px}
+#tbn{position:absolute;right:14px;bottom:162px;display:grid;grid-template-columns:repeat(2,86px);gap:6px}
+#tbn button{background:#fff;font-weight:800;font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none}#tbn button.on{background:var(--or)}
+body.tch #pan{bottom:auto;top:76px;width:210px;grid-template-columns:minmax(0,1fr);padding:8px 10px}body.tch #dial,body.tch #pip{display:none}body.tch #lim{grid-column:1}
+body.tch #goal{top:auto;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100vw - 340px);max-width:400px;font-size:14px;line-height:1.3;padding:8px 12px}body.tch #goal b{font-size:14px}
+@media(max-width:700px){body.tch #goal{bottom:auto;top:236px;left:12px;transform:none;width:210px}}
+@media(max-width:760px){#top div{padding:5px 10px;font-size:19px}#btns button{padding:0 10px;font-size:14px}body:not(.tch) #goal{top:120px}#top{left:12px;transform:none}#toast{top:70px}}
+@media(max-height:560px){body:not(.tch) #goal{font-size:14px;max-width:270px}}
+</style>
+<div id="hud" class="hide">
+  <div id="top"><div id="tb"><small id="tl">Thời gian</small><span id="tm">0:00</span></div><div><small id="sl">Điểm</small><span id="sc">0</span></div><div><small>Lật HIVE</small><span id="tp">0</span></div></div>
+  <div id="goal"><b id="g1"></b><span id="g2"></span></div>
+  <div id="btns"><button id="bcam">Góc nhìn</button><button id="bpause">Dừng</button></div>
+  <div id="pan">
+    <canvas id="dial" width="192" height="192" aria-label="Góc mâm xoay"></canvas>
+    <div><p>Bánh bắn <b id="fs"></b></p><div class="bar"><i id="fb"></i><u id="ft"></u></div>
+      <p style="margin-top:6px">Góc bắn <b id="hs"></b></p><p style="margin-top:4px">Bóng <span id="balls"><i></i><i></i><i></i><i></i></span></p></div>
+    <div id="lim">Limelight</div>
+  </div>
+  <div id="pip"><span>Limelight nhìn thấy</span></div>
+  <div id="toast" role="status"></div><div id="cd" class="hide"></div>
+  <div id="touch" class="hide"><div class="stk" id="s1"><i></i></div><div class="stk" id="s2"><i></i></div>
+    <div id="tbn"><button data-b="intake">Hút</button><button data-b="fire">Bắn</button><button data-b="fly">Bánh bắn</button><button data-b="aim">Tự ngắm</button></div></div>
+</div>
+<div id="pau" class="dlg hide"><div><h2 id="pauh">Tạm dừng</h2><p id="paut">Bấm P hoặc Start để chạy tiếp.</p><div class="row" style="margin-top:16px"><button class="dk" data-bindings>Bàn phím</button><button class="pri" id="go1">Chạy tiếp</button><button id="re1">Làm lại</button><button id="mn1">Về trang đầu</button></div></div></div>
+<div id="end" class="dlg hide"><div><h2 id="e1"></h2><p id="e2" style="margin:0"></p><dl id="e3"></dl><section id="rankResult" hidden><p role="status" id="rankStatus"></p><button class="dk" id="rankView">Xem bảng xếp hạng</button></section><div class="row"><button class="pri" id="re2">Làm lại</button><button id="mn2">Bài khác</button></div></div></div>
+
+<style>
+#rmd>div{width:min(560px,100%)}#rmd header{display:flex;justify-content:space-between;align-items:center;gap:12px}#rmd h2 b{color:var(--or);-webkit-text-stroke:.5px var(--ink);font-variant-numeric:tabular-nums}
+.x{background:var(--li);padding:0 16px;font-weight:600;flex:none}
+#rmst{margin:6px 0 14px}#rmst.no{color:var(--rd)}
+#seats{display:grid;grid-template-columns:1fr 1fr;gap:10px}#seats h3{margin:0 0 6px;font-size:15px}#seats div{display:grid;gap:6px;align-content:start}
+#seats button{display:grid;text-align:start;padding:9px 12px;background:#fff;box-shadow:inset 0 0 0 2px var(--c);color:var(--ink);line-height:1.3}#seats button b{overflow-wrap:anywhere}#seats button span{font-size:13px;color:var(--mu)}#seats button.tk,#seats button.me{background:var(--c);color:#fff}#seats button.tk span,#seats button.me span{color:#fff}#seats button.me{outline:3px solid var(--ink);outline-offset:1px}
+#rmwn{font-size:14px;margin:10px 0 0;color:var(--mu)}#rmwn:empty{display:none}
+#rmh{display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--li)}#rmh label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:15px}#rmh select{min-height:44px;border:1px solid #8b95a3;border-radius:8px;background:#fff;padding:0 10px}#rmh input{width:24px;height:24px;accent-color:var(--ink)}
+#tbd>div{width:min(860px,100%)}#tbd header{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-24px;background:#fff;padding:8px 0;margin-top:-8px;z-index:2}#tbd h3{margin:22px 0 6px;font-size:18px}
+#tbst{margin:4px 0 0;font-size:15px}#tbst.ok{color:var(--gr);font-weight:600}#tbst.no{color:var(--rd);font-weight:600}
+#tbd table{width:100%;border-collapse:collapse;font-size:15px}#tbd th,#tbd td{border-top:1px solid var(--li);padding:7px 8px 7px 0;text-align:start;vertical-align:middle;font-weight:400}#tbd th.name{font-weight:600}#tbd thead th{border:0;font-weight:600;font-size:14px;line-height:1.25;vertical-align:bottom}#tbd small{display:block;font-weight:400;font-size:13px;color:var(--mu);line-height:1.35}
+#tbd input{width:86px;min-height:44px;border:1px solid #8b95a3;border-radius:8px;padding:0 8px;background:#fff;font-variant-numeric:tabular-nums}#tbd input:disabled{border-color:transparent;background:#eef1f5;color:var(--ink);opacity:1}#tbd input.chg{font-weight:800;background:#ffe9da}
+#tOwn td{white-space:nowrap;width:180px}#tOwn td span{margin-inline-start:8px;font-size:14px;color:var(--mu)}.scr{overflow-x:auto}#tbre{background:var(--li);padding:0 16px;font-weight:600;margin-top:18px}
+@media(max-width:600px){#tOwn td{width:auto;white-space:normal}#tOwn td span{display:block;margin:2px 0 0}.scr .name{position:sticky;inset-inline-start:0;background:#fff;min-width:104px;max-width:34vw;font-size:14px}}
+</style>
+<div id="rmd" class="dlg hide" role="dialog" aria-label="Phòng đấu"><div>
+  <header><h2>Phòng <b id="rmc"></b></h2><button id="rmx" class="x">Rời phòng</button></header>
+  <p id="rmst" role="status"></p>
+  <div id="seats"><div style="--c:#c8202a"><h3>Liên minh đỏ</h3><button id="stR1"><b></b><span></span></button><button id="stR2"><b></b><span></span></button></div>
+    <div style="--c:#1d3fd6"><h3>Liên minh xanh</h3><button id="stB1"><b></b><span></span></button><button id="stB2"><b></b><span></span></button></div></div>
+  <p id="rmwn"></p>
+  <div class="row" style="margin-top:12px"><button id="rmlk">Chép link mời đồng đội</button><button id="rmw">Chỉ xem</button><button id="rmback" class="pri hide">Vào lại trận đang đấu</button></div>
+  <div id="rmh" class="hide"><label>Ghế trống để robot máy lái <input id="rmfill" type="checkbox" checked></label><label>Độ khó của robot máy <select id="rmlv"></select></label><div class="row"><button class="pri" id="rmgo">Bắt đầu trận 2 phút</button></div></div>
+</div></div>
+<div id="tbd" class="dlg hide" role="dialog" aria-label="Bảng thông số của đội"><div>
+  <header><h2>Bảng thông số</h2><button id="tbx" class="x">Đóng</button></header>
+  <p id="tbst" role="status"></p>
+  <p style="margin:8px 0 0"><a href="https://docs.google.com/spreadsheets/d/1dmQfUZmU-v_r6NSEPmM0gyqY60RBjo86VVudovGNjDA/edit" target="_blank" rel="noopener" style="color:var(--bl);font-weight:600">Mở Google Sheet để sửa</a></p>
+  <h3>Robot 23321</h3><table id="tOwn"></table>
+  <h3>Robot khác</h3><div class="scr"><table id="tBot"></table></div>
+  <h3>Độ khó của robot máy</h3><div class="scr"><table id="tLev"></table></div>
+  <button id="tbre" class="hide">Trả về số gốc</button>
+</div></div>
+
+<script src="three.min.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="cauhinh.js"></script>
+<script src="nen.js"></script>
+<script src="models.js"></script>
+<dialog id="bindings" aria-labelledby="bindTitle">
+<header><h2 id="bindTitle">Cài đặt bàn phím</h2><p role="status" id="bindHint"></p></header>
+<div id="bindGrid"></div>
+<footer><button class="dk" id="bindReset">Mặc định</button><button class="dk" id="bindCancel">Hủy</button><button class="pri" id="bindSave">Lưu</button></footer>
+</dialog>
+<script src="bindings.js"></script>
+<script src="arena.js"></script>
+<dialog id="ranking" aria-labelledby="rankTitle">
+<header><button id="rankClose" aria-label="Đóng">×</button><h2 id="rankTitle">Ranking đơn</h2>
+<p>1 robot · 120 giây · Xếp theo điểm cao nhất</p></header>
+<article>
+<div id="rankPlayer"></div><p>Tên Google và thành tích sẽ hiển thị với người chơi đã đăng nhập. Điểm bằng nhau cùng hạng.</p>
+<label id="rememberBox"><input type="checkbox" id="rememberAccount"> Ghi nhớ đăng nhập 30 ngày trên thiết bị này</label>
+<div id="rankLogin"></div>
+<p id="rankNotice" role="status"></p>
+<nav><button class="pri" id="rankStart" disabled>Vào trận</button><button class="dk" id="rankRetry" hidden>Gửi lại</button><button id="rankRefresh" disabled>Làm mới</button><button id="rankLogout" hidden>Đăng xuất</button></nav>
+<p id="rankMine"></p>
+<table aria-label="100 người dẫn đầu"><thead><tr><th>Hạng</th><th>Người chơi</th><th>Điểm</th><th>Trận</th></tr></thead><tbody id="rankRows"></tbody></table>
+</article></dialog>
+<script src="rank-config.js"></script>
+<script src="rank.js?v=remember1"></script>
+<dialog id="duelDialog" aria-labelledby="duelTitle">
+<header><button id="duelClose" aria-label="Đóng">×</button><h2 id="duelTitle">Elo 1v1</h2>
+<p>120 giây · 1.000 Elo khởi điểm · Không có bot</p></header>
+<article><strong id="duelMe"></strong>
+<p>Hai cách chơi dùng chung Elo. Trận tự bắt đầu khi đủ hai người. Rời sau đếm ngược tính thua.</p>
+<p>Thắng nhận 1–40 Elo theo Elo hai người, cách biệt, tổng điểm và lỗi. Bên thua mất số Elo tương ứng. G421 ghìm quá 3 giây và G410 đưa NECTAR vào FLOWER quá sớm đều tặng đối thủ 20 điểm mỗi lỗi.</p>
+<button id="duelLogin" class="pri">Đăng nhập Google</button>
+<p id="duelMsg" role="status"></p>
+<div id="duelActions" hidden>
+<button data-duel="random" class="pri">Ghép ngẫu nhiên</button>
+<button data-duel="create" class="dk">Tạo phòng Elo</button>
+<input id="duelCode" inputmode="numeric" placeholder="Mã 6 chữ số" aria-label="Mã phòng Elo" maxlength="6">
+<button data-duel="join" class="dk">Vào phòng</button></div>
+<button id="duelCancel" hidden>Hủy chờ</button>
+<nav><strong>Top 100 Elo</strong><button id="duelRefresh">Làm mới</button></nav>
+<table><thead><tr><th>Hạng</th><th>Người chơi</th><th>Elo</th><th>Trận</th></tr></thead><tbody id="duelRows"></tbody></table>
+</article></dialog>
+<script src="duel.js?v=remember1"></script>
+<script src="rules.js?v=tu15-1"></script>
+<script src="game.js?v=impulse1"></script>
+</body>
+</html>

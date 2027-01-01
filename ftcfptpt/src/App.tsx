@@ -1,5 +1,5 @@
 import { siteUrl, currentPath } from "./site";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   collection,
   getDocs,
@@ -21,7 +21,7 @@ import Admin from "./pages/Admin";
 import CreatePost from "./pages/admin/CreatePost";
 import { db } from "./firebase";
 
-const Simulator = lazy(() => import("./pages/Simulator"));
+import RobotGame from "./pages/RobotGame";
 
 type GitHubRepo = {
   name: string;
@@ -600,7 +600,7 @@ function App() {
   const path = currentPath();
 
   if (path === "/simulator" || resourcePage === "simulator") {
-    return <Suspense fallback={<div style={{ padding: 40, color: "white" }}>Đang tải BIOBUZZ Simulator…</div>}><Simulator /></Suspense>;
+    return <RobotGame />;
   }
 
   // Trang login
@@ -644,7 +644,7 @@ function App() {
             <a href="#gallery">Gallery</a>
             <a href={siteUrl("/posts")}>Posts</a>
             <a href={siteUrl("/pricing")}>Báo giá</a>
-            <a href={siteUrl("/simulator")} className="nav-simulator-link">Simulator</a>
+            <a href={siteUrl("/simulator/")} className="nav-simulator-link">Simulator</a>
 
             <div className="resource-dropdown">
               <button>Resources ▾</button>
@@ -657,7 +657,7 @@ function App() {
                 <a href="#resources/programme">
                   Programme
                 </a>
-                <a href={siteUrl("/simulator")}>BIOBUZZ Simulator</a>
+                <a href={siteUrl("/simulator/")}>Robot Simulator 23321</a>
               </div>
             </div>
           </nav>
@@ -688,7 +688,7 @@ function App() {
             <a href="#gallery">Gallery</a>
             <a href={siteUrl("/posts")}>Posts</a>
             <a href={siteUrl("/pricing")}>Báo giá</a>
-            <a href={siteUrl("/simulator")} className="nav-simulator-link">Simulator</a>
+            <a href={siteUrl("/simulator/")} className="nav-simulator-link">Simulator</a>
 
             <div className="resource-dropdown">
               <button>Resources ▾</button>
@@ -701,7 +701,7 @@ function App() {
                 <a href="#resources/programme">
                   Programme
                 </a>
-                <a href={siteUrl("/simulator")}>BIOBUZZ Simulator</a>
+                <a href={siteUrl("/simulator/")}>Robot Simulator 23321</a>
               </div>
             </div>
           </nav>
@@ -733,7 +733,7 @@ function App() {
           <a href="#gallery">Gallery</a>
           <a href={siteUrl("/posts")}>Posts</a>
           <a href={siteUrl("/pricing")}>Báo giá</a>
-          <a href={siteUrl("/simulator")} className="nav-simulator-link">Simulator</a>
+          <a href={siteUrl("/simulator/")} className="nav-simulator-link">Simulator</a>
 
           <div className="resource-dropdown">
             <button>Resources ▾</button>
@@ -746,7 +746,7 @@ function App() {
               <a href="#resources/programme">
                 Programme
               </a>
-              <a href={siteUrl("/simulator")}>BIOBUZZ Simulator</a>
+              <a href={siteUrl("/simulator/")}>Robot Simulator 23321</a>
             </div>
           </div>
         </nav>
@@ -788,7 +788,7 @@ function App() {
             <a href="#achievements" className="secondary-button">
               OUR ACHIEVEMENTS →
             </a>
-            <a href={siteUrl("/simulator")} className="primary-button simulator-launch-button">
+            <a href={siteUrl("/simulator/")} className="primary-button simulator-launch-button">
               <span aria-hidden="true">▶</span> PLAY SIMULATOR
             </a>
           </div>
