@@ -1,0 +1,37 @@
+:root { --or:#f5ce46; --ink:#101010; --bl:#ba9000; }
+#menu {
+  width:min(440px,100%); padding:24px; gap:16px; background:#080808;
+  color:#fff; font: 14px/1.45 Inter,Arial,sans-serif; scrollbar-color:#454545 #080808;
+}
+#menu > * { flex-shrink:0 }
+#menu .team, #menu h1 span, #menu #more { color:var(--or) }
+#menu .team { font-weight:800; font-size:11px; letter-spacing:.14em }
+#menu h1 { font-size:clamp(30px,4vw,40px); letter-spacing:-.045em; margin:6px 0 12px }
+#menu h2 { font-size:15px; letter-spacing:-.02em; margin:0 0 8px }
+#menu .dk, #menu details, #menu #net, #menu #tbs, #menu .seg button, #ms button {
+  background:#191919; color:white; border:1px solid #343434; border-radius:10px;
+}
+#menu .dk { min-height:36px; font-size:13px; font-weight:600 }
+#menu .seg button[aria-pressed=true] { background:#f5ce46; color:#080808 }
+#menu #al button::before { content:""; display:inline-block; width:9px; height:9px; margin-right:8px; border-radius:50%; background:#ff5252 }
+#menu #al button[data-a=B]::before { background:#488bff }
+#menu #al button[aria-pressed=true] { border-color:white; background:white }
+#ms button { padding:11px 14px; align-items:center }
+#ms button[data-mode=tut] { background:var(--or); color:#080808 }
+#ms button[data-mode=tut] span { color:#453809 }
+#ms button[data-mode=free] { order:-1 }
+#ms button[data-mode=tut] { order:-2 }
+#ms:not(.expanded) button:not([data-mode=tut],[data-mode=free],[data-mode=duel],[data-mode=solo]) { display:none }
+#ms i:empty::after { content:"→"; font-size:20px }
+#ms span, #menu #rsum, #menu #gpst, #menu p, #menu .sub, #menu small { color:#bcbcbc; font-size:13px; font-weight:400 }
+#menu #more { background:transparent; width:100%; min-height:36px; font-weight:600; margin-top:5px }
+#menu :is(button,summary):hover { border-color:#f5ce46; text-decoration:underline }
+#menu summary { font-weight:600 }
+#menu #net { padding:10px 0 0; border:0 }
+#menu #keys :is(th,td) { border-color:#444; color:white }
+#menu #set input { accent-color:var(--or) }
+#menu [hidden] { display:none }
+#menu #tbs { gap:6px }
+#menu #tbs h2 { margin:0 }
+@media(max-width:760px) { #menu { width:100%; padding:18px } }
+@media(max-width:420px) { #rbs label { grid-template-columns:1fr } #rbs small { grid-column:1 } }

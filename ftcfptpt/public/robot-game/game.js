@@ -301,7 +301,7 @@ function settle(){
 /* ---------- 2b. Robot khác trên sân ---------- */
 // Thông số theo kiểu thiết kế mạnh của mùa, không phải bản sao CAD của đội nào. sg: độ tản khi bắn, feed: tốc độ chuyền
 const SPEC = {
-  own: { n: 'Bản sao 23321', d: 'Giống robot của đội mình: mâm xoay, máng lưng, một bánh bắn.', rpm: 312, acc: 5, t4: .95, sg: 1, m: 1, spin: .8, drop: 5, tur: 300, tap: 4 },
+  own: { n: 'FPT 23321', d: 'Khung đen vàng, tháp xoay và một bánh bắn.', rpm: 312, acc: 5, t4: .95, sg: 1, m: 1, spin: .8, drop: 5, tur: 300, tap: 4 },
   mov: { n: 'Bắn khi đang chạy', d: 'Đầu hút rộng, mâm xoay tự bù vận tốc nên vừa chạy vừa bắn. Lấy ý từ 21229 Quality Control.', rpm: 400, acc: 6.5, t4: 1.2, sg: .9, m: 1, mov: 1 },
   fast: { n: 'Chuyền siêu nhanh', d: 'Khung gầm nhẹ, xả 4 bóng rất nhanh. Lấy ý từ 16010 Astra Machina.', rpm: 470, acc: 7.5, t4: .8, sg: 1.05, m: .9 },
   low: { n: 'Mâm xoay thấp', d: 'Cụm bắn thấp, đầu hút nâng được, lấy bóng ở FLOWER tốt. Lấy ý từ 16095 FatDragon.', rpm: 420, acc: 6.5, t4: 1, sg: .85, m: 1, fl: 1 },
@@ -500,6 +500,31 @@ function plate(pts, holes, y, th, c) { const s = new X.Shape(pts.map(p => new X.
 const shrink = (t, k = .72) => { const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3; return t.map(p => [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k]); };
 const truss = (x0, x1, a, b, n) => { const h = [], w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const l = x0 + i * w, r = l + w; h.push(shrink([[l, a(l)], [r, a(r)], [l, b(l)]]), shrink([[r, a(r)], [r, b(r)], [l, b(l)]])); } return h; };
 let robot, chas, tur, camG, arm, wheels = [], flyM, held = [], hiveG = {}, ballM = [], markG = new X.Group(), tagM = [];
+function buildTeamBody(g) {
+  const C = "#f5ce46";
+  // Twin side fairings and a split rear bumper leave the intake and wheels clear.
+  const gold = '#f5ce46', carbon = '#17191d';
+  for (const side of [-1, 1]) {
+    const y = side * .153;
+    g.add(plate([[-.18,.114],[.12,.114],[.065,.174],[-.12,.214],[-.18,.18]],
+    [[[-.118,.136],[-.036,.136],[-.079,.172]]], y, .008, carbon));
+    g.add(rod([-.12,y,.21],[.065,y,.171],.012,gold),
+      rod([.065,y,.171],[.12,y,.115],.012,gold),
+      box(-.186,-.175,y-.021,y+.021,.032,.174,C));
+    const turret = g.getObjectByName('tur');
+    turret.add(plate([[-.094,.34],[.061,.25],[.081,.26],[-.066,.36],[-.094,.36]],
+    [], side*.089, .006, gold));
+  }
+  g.add(box(-.188,-.183,-.132,.132,.04,.195,carbon),
+      box(-.19,-.188,-.13,.13,.173,.188,C));
+  const badge = g.children.find(child => child.material?.map && child.geometry.type === 'PlaneGeometry');
+  if (badge) {
+    const rear = badge.clone();
+    rear.position.set(-.191,0,.108);
+    rear.rotation.set(Math.PI/2,-Math.PI/2,0);
+    g.add(rear);
+  }
+}
 function build() {
   // sàn
   const c = document.createElement('canvas'); c.width = c.height = 1024; const q = c.getContext('2d'); q.fillStyle = '#6d737b'; q.fillRect(0, 0, 1024, 1024); const s = 1024 / 6; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { q.fillStyle = (i + j) % 2 ? '#686e76' : '#70767e'; q.fillRect(i * s, j * s, s, s); } q.strokeStyle = '#4b5057'; q.lineWidth = 2.5; for (let i = 1; i < 6; i++) for (const v of [0, 1]) { q.beginPath(); for (let t = 0; t <= 1024; t += 8) { const w = i * s + (Math.floor(t / 14) % 2 ? 4 : -4); v ? q.lineTo(w, t) : q.lineTo(t, w); } q.stroke(); }
@@ -518,19 +543,20 @@ function build() {
     g.position.set(x0, 0, HV.z); sc.add(g); hiveG[k] = g; }
   // robot
   robot = new X.Group(); chas = model('chas'); robot.add(chas); arm = new X.Group(); const am = model('arm'); am.position.set(-.1302, 0, -.1556); arm.add(am); arm.position.set(.1302, 0, .1556); robot.add(arm);
-  const gy = '#555b64', a = x => .02, b = x => x > .07 ? .215 - (x - .07) * 1.1 : .215; for (const y of [-.112, .112]) robot.add(plate([[-.18, .015], [.15, .015], [.15, .127], [.07, .215], [-.18, .215]], truss(-.165, .13, x => .03, x => b(x) - .015, 3), y, .003, gy));
+  const gy = '#191919', a = x => .02, b = x => x > .07 ? .215 - (x - .07) * 1.1 : .215; for (const y of [-.112, .112]) robot.add(plate([[-.18, .015], [.15, .015], [.15, .127], [.07, .215], [-.18, .215]], truss(-.165, .13, x => .03, x => b(x) - .015, 3), y, .003, gy));
   for (const y of [-.1725, .1725]) robot.add(plate([[-.18, .015], [.15, .015], [.15, .1], [.12, .115], [-.18, .115]], truss(-.165, .13, x => .028, x => .102, 5), y, .003, gy));
   robot.add(box(-.18, .054, -.113, .113, .225, .229, '#4c525b'), box(-.183, -.18, -.11, .11, .016, .226, '#c9ced5'), box(-.16, -.09, -.09, .09, .03, .1, '#20242a'));
   const pr = []; for (let x = 98; x <= 322; x += 8) pr.push([(220 - x) / 1000, [14.7, 15.9, 16.4, 16.9, 17.5, 18, 18.6, 19.1, 19.8, 20.8, 22.2, 24.2, 26.7, 29.7, 33.3, 37.4, 42.3, 48, 54.6, 62.3, 71.5, 82.1, 93.1, 104, 115, 126, 137.8, 152.8, 175.2][(x - 98) / 8] / 1000]); pr.push([-.105, .222]); robot.add(plate([...pr, ...pr.slice().reverse().map(p => [p[0] - .003, p[1] - .004])], [], 0, .18, '#eef1f4'));
-  robot.add(box(-.13, .02, -.145, -.116, .06, .175, '#17191d'), box(-.115, .005, -.1475, -.145, .085, .15, '#ff7a14'), box(-.17, -.145, .115, .17, .115, .2, '#ff7a14'), box(-.17, -.145, -.17, -.115, .115, .2, '#ff7a14'));
-  const lab = document.createElement('canvas'); lab.width = 512; lab.height = 128; const lz = lab.getContext('2d'); lz.fillStyle = '#ff6a13'; lz.fillRect(0, 0, 512, 128); lz.fillStyle = '#fff'; lz.font = '800 104px "Be Vietnam Pro",Arial,sans-serif'; lz.textAlign = 'center'; lz.textBaseline = 'middle'; lz.fillText('23321', 256, 70); const lt = new X.CanvasTexture(lab); lt.encoding = X.sRGBEncoding; for (const g of [1, -1]) { const p = new X.Mesh(new X.PlaneGeometry(.2, .05), new X.MeshBasicMaterial({ map: lt })); p.position.set(-.02, g * .1755, .066); p.rotation.set(Math.PI / 2, g > 0 ? Math.PI : 0, 0); robot.add(p); }
+  robot.add(box(-.13, .02, -.145, -.116, .06, .175, '#17191d'), box(-.115, .005, -.1475, -.145, .085, .15, '#f5ce46'), box(-.17, -.145, .115, .17, .115, .2, '#f5ce46'), box(-.17, -.145, -.17, -.115, .115, .2, '#f5ce46'));
+  const lab = document.createElement('canvas'); lab.width = 512; lab.height = 128; const lz = lab.getContext('2d'); lz.fillStyle = '#f5ce46'; lz.fillRect(0, 0, 512, 128); lz.fillStyle = '#080808'; lz.font = '800 104px "Inter",Arial,sans-serif'; lz.textAlign = 'center'; lz.textBaseline = 'middle'; lz.fillText('23321', 256, 70); const lt = new X.CanvasTexture(lab); lt.encoding = X.sRGBEncoding; for (const g of [1, -1]) { const p = new X.Mesh(new X.PlaneGeometry(.2, .05), new X.MeshBasicMaterial({ map: lt })); p.position.set(-.02, g * .1755, .066); p.rotation.set(Math.PI / 2, g > 0 ? Math.PI : 0, 0); robot.add(p); }
   for (const [x, y, m] of [[.094, .15, 1], [.094, -.15, -1], [-.125, .15, -1], [-.125, -.15, 1]]) { const w = new X.Group(); w.add(cylY(.036, .036, '#30343b', 0, 0, 0)); for (let i = 0; i < 9; i++) { const r = mesh(new X.CylinderGeometry(.0085, .0085, .044, 8), '#15171b'), t = i / 9 * 6.283, h = new X.Group(); r.position.set(.0435, 0, 0); r.rotation.x = m * Math.PI / 4; h.add(r); h.rotation.y = t; w.add(h); } w.position.set(x, y, .052); robot.add(w); wheels.push(w); }
   tur = new X.Group(); tur.position.set(RB.tx, 0, 0); robot.add(tur); const ri = new X.Shape(); ri.absarc(0, 0, .109, 0, 6.2832); const ho = new X.Path(); ho.absarc(0, 0, .0725, 0, 6.2832, true); ri.holes.push(ho); tur.add(mesh(new X.ExtrudeGeometry(ri, { depth: .009, bevelEnabled: false, curveSegments: 48 }), '#e0a800', 0, 0, .229), model('tur'));
   const tp = [[-.105, .255], [.055, .243], [.065, .256], [-.03, .34], [-.06, .34], [-.105, .3]]; for (const y of [-.059, .059]) tur.add(plate(tp, [shrink([[-.09, .262], [-.02, .258], [-.055, .325]], .62), shrink([[-.012, .258], [.045, .254], [-.028, .322]], .62)], y, .004, '#3b4048'));
-  for (const y of [-.081, .081]) tur.add(plate([[-.086, .356], [-.07, .356], [.078, .262], [.078, .246], [.05, .246], [-.086, .335]], [shrink([[-.06, .337], [-.01, .305], [-.02, .295]], .7), shrink([[0, .298], [.05, .266], [.03, .262]], .7)], y, .005, '#cdb15e'));
+  for (const y of [-.081, .081]) tur.add(plate([[-.086, .356], [-.07, .356], [.078, .262], [.078, .246], [.05, .246], [-.086, .335]], [shrink([[-.06, .337], [-.01, .305], [-.02, .295]], .7), shrink([[0, .298], [.05, .266], [.03, .262]], .7)], y, .005, '#f5ce46'));
   tur.add(plate([[.035, .244], [.045, .253], [.056, .264], [.064, .274], [.071, .272], [.056, .256], [.039, .244]], [], 0, .15, '#2a2d33')); flyM = cylY(.036, .032, '#1d1f24', -.027, 0, .325); flyM.add(cylY(.028, .034, '#3c4149', 0, 0, 0, 6)); tur.add(flyM); const mo = cylY(.019, .079, '#b9b6dd', -.085, -.008, .298); tur.add(mo);
   camG = new X.Group(); camG.add(model('cam')); camG.position.set(-.0304, 0, .4167); tur.add(camG);
   tur.name = 'tur'; camG.name = 'cam'; arm.name = 'arm'; flyM.name = 'fly'; wheels.forEach((w, i) => w.name = 'w' + i); cam.layers.enable(1);
+  buildTeamBody(robot);
   sc.add(robot, markG, botG); const bg = pol(); for (let i = 0; i < 4; i++) { const m = new X.Mesh(bg, mat('#e9c21c')); m.visible = false; m.name = 'h' + i; robot.add(m); held.push(m); }
 }
 let _pg; function pol() { return _pg || (_pg = new X.SphereGeometry(POL.r, 20, 14)); } const ng = new X.SphereGeometry(NEC.r, 20, 14), hole = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 256, 128); q.fillStyle = '#777'; for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { q.beginPath(); q.ellipse(i * 32 + (j % 2) * 16 + 8, 20 + j * 29, 7, 8, 0, 0, 7); q.fill(); } const t = new X.CanvasTexture(c); t.encoding = X.sRGBEncoding; return t; })(), bm = ['#f0c91f', '#e3262f', '#2148e0'].map(c => new X.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), map: hole, roughness: .55 }));
@@ -541,7 +567,7 @@ function marks() {
 }
 // Hình các robot khác: tự vẽ theo từng kiểu, cùng cỡ khung 18 inch
 const botG = new X.Group(), visC = {};
-function label(t, c) { const k = document.createElement('canvas'); k.width = 512; k.height = 96; const q = k.getContext('2d'); q.font = '800 50px "Be Vietnam Pro",Arial,sans-serif'; const w = Math.min(500, q.measureText(t).width + 44), x = (512 - w) / 2; q.fillStyle = c; q.beginPath(); q.moveTo(x + 20, 8); q.arcTo(x + w, 8, x + w, 88, 20); q.arcTo(x + w, 88, x, 88, 20); q.arcTo(x, 88, x, 8, 20); q.arcTo(x, 8, x + w, 8, 20); q.fill(); q.fillStyle = '#fff'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, 256, 51, 470); const m = new X.CanvasTexture(k); m.encoding = X.sRGBEncoding; const s = new X.Sprite(new X.SpriteMaterial({ map: m, depthTest: false, fog: false, sizeAttenuation: false })); s.scale.set(.24, .045, 1); s.position.z = .62; s.layers.set(1); s.renderOrder = 9; return s; }
+function label(t, c) { const k = document.createElement('canvas'); k.width = 512; k.height = 96; const q = k.getContext('2d'); q.font = '800 50px "Inter",Arial,sans-serif'; const w = Math.min(500, q.measureText(t).width + 44), x = (512 - w) / 2; q.fillStyle = c; q.beginPath(); q.moveTo(x + 20, 8); q.arcTo(x + w, 8, x + w, 88, 20); q.arcTo(x + w, 88, x, 88, 20); q.arcTo(x, 88, x, 8, 20); q.arcTo(x, 8, x + w, 8, 20); q.fill(); q.fillStyle = '#fff'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, 256, 51, 470); const m = new X.CanvasTexture(k); m.encoding = X.sRGBEncoding; const s = new X.Sprite(new X.SpriteMaterial({ map: m, depthTest: false, fog: false, sizeAttenuation: false })); s.scale.set(.24, .045, 1); s.position.z = .62; s.layers.set(1); s.renderOrder = 9; return s; }
 const alC = a => a === 'R' ? '#c8202a' : '#1d3fd6';
 function visual(r) {
   const key = r.k + r.al + r.ix + (r.nm || ''); if (visC[key]) return visC[key];
@@ -597,7 +623,7 @@ function draw(dt) {
   const k = snap ? 1 : 1 - Math.exp(-dt * (set.cam === 1 ? 7 : 5)); cp.copy(cam.userData.p || tp).lerp(tp, k); ct.copy(cam.userData.t || tt).lerp(tt, k); cam.userData.p = (cam.userData.p || new X.Vector3()).copy(cp); cam.userData.t = (cam.userData.t || new X.Vector3()).copy(ct); snap = false;
   cam.up.set(0, 0, 1); if (!menu && set.cam === 2) cam.up.set(m, 0, 0); cam.position.copy(cp); cam.lookAt(ct);
   robot.updateMatrixWorld(true); lcam.position.set(.0326, 0, -.0115); camG.localToWorld(lcam.position); tt.set(1.03, 0, -.0115); camG.localToWorld(tt); lcam.lookAt(tt);
-  const inL = !menu && set.cam === 3, off = menu && W > 900 ? 560 : 0; ren.setScissorTest(false); ren.setViewport(0, 0, W, H); ren.clear();
+  const inL = !menu && set.cam === 3, off = menu && W > 760 ? $('menu').offsetWidth : 0; ren.setScissorTest(false); ren.setViewport(0, 0, W, H); ren.clear();
   if (inL) { lcam.fov = 42; lcam.aspect = W / H; lcam.updateProjectionMatrix(); camG.visible = false; ren.render(sc, lcam); camG.visible = true; }
   else { cam.fov = fov; cam.aspect = (W - off) / H; cam.updateProjectionMatrix(); ren.setViewport(off, 0, W - off, H); ren.render(sc, cam); }
   if (!menu && !inL && !tch && W > 760) { const w = Math.min(300, W * .22), h = w * 42 / 54.5; ren.setViewport(W - w - 15, 15, w, h); ren.setScissor(W - w - 15, 15, w, h); ren.setScissorTest(true); ren.clearDepth(); lcam.fov = 42; lcam.aspect = 54.5 / 42; lcam.updateProjectionMatrix(); camG.visible = false; const sh = ren.shadowMap.autoUpdate; ren.shadowMap.autoUpdate = false; ren.render(sc, lcam); ren.shadowMap.autoUpdate = sh; camG.visible = true; $('pip').style.cssText = `width:${w + 6}px;height:${h + 6}px;display:block`; } else $('pip').style.display = 'none';
@@ -616,7 +642,7 @@ function hud() {
   const l = $('lim'); l.className = r.aim && r.tags && !r.need ? 'no' : r.lock ? 'ok' : ''; l.textContent = r.aim && r.tags && !r.need ? 'Quá gần HIVE, lùi ra' : !r.aim ? (r.lock?'Ngắm tay · Đúng hướng':'Ngắm tay · Chờ đúng hướng') : r.lock ? `Đã khoá ${r.tags} tag, ${r.dist.toFixed(1)} m` : r.tags ? `Thấy ${r.tags} tag, đang xoay` : 'Chưa thấy tag của đội';
   const q = dial, R = 92; q.clearRect(0, 0, 192, 192); q.save(); q.translate(96, 96); q.rotate(-Math.PI / 2); const arc = (a, b, c) => { q.beginPath(); q.arc(0, 0, R - 9, -b * D, -a * D); q.lineWidth = 16; q.strokeStyle = c; q.stroke(); }; arc(-180, 180, '#5cb985'); arc(179, 181, '#ff6a13'); q.rotate(-r.tu); q.fillStyle = '#14181f'; q.beginPath(); q.moveTo(R - 4, 0); q.lineTo(-22, 20); q.lineTo(-12, 0); q.lineTo(-22, -20); q.fill(); q.restore();
 }
-let cellNow = 0; const list = () => { $('ms').replaceChildren(...Object.entries(MODES).filter(([, m]) => !m.hid).map(([k, m]) => { const b = document.createElement('button'), t = document.createElement('b'), d = document.createElement('span'), i = document.createElement('i'); t.textContent = m.n; d.textContent = m.d; i.textContent = best['w' + k] ? `Thắng ${best['w' + k][0]}/${best['w' + k][1]}` : best[k] != null && m.med ? best[k] + (m.low ? ' giây' : ' điểm') : ''; b.append(t, d, i); b.onclick = () => start(k); return b; })); };
+let cellNow = 0; const list = () => { $('ms').replaceChildren(...Object.entries(MODES).filter(([, m]) => !m.hid).map(([k, m]) => { const b = document.createElement('button'), t = document.createElement('b'), d = document.createElement('span'), i = document.createElement('i'); t.textContent = m.n; d.textContent = m.d; i.textContent = best['w' + k] ? `Thắng ${best['w' + k][0]}/${best['w' + k][1]}` : best[k] != null && m.med ? best[k] + (m.low ? ' giây' : ' điểm') : ''; b.dataset.mode = k; b.append(t, d, i); b.onclick = () => start(k); return b; })); };
 function sync() { for (const k of ['fc', 'snd', 'shd']) $(k).checked = set[k]; $('al').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === set.al)); if (ren.shadowMap.enabled !== set.shd) { ren.shadowMap.enabled = set.shd; Object.values(mats).forEach(m => m.needsUpdate = true); sc.traverse(o => o.material && (o.material.needsUpdate = true)); } }
 for (const k of ['fc', 'snd', 'shd']) $(k).onchange = e => { set[k] = e.target.checked; save('cfg', set); sync(); };
 for (const k of ['mate', 'op1', 'op2']) if (!SPEC[set[k]]) set[k] = 'own'; if (!LV[set.lv]) set.lv = 'm';

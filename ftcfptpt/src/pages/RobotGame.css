@@ -3,7 +3,7 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: #101622;
+  background: #080808;
   color: #f4f7ff;
   font-size: clamp(11px, 3vw, 14px);
 }
@@ -12,9 +12,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 3vw;
-  border-bottom: 1px solid #354255;
+  border-bottom: 1px solid #303030;
 }
-.robot-game nav :is(a, button) {
+.robot-game nav a {
   padding: 12px 0;
   font: inherit;
   font-weight: 600;
@@ -23,6 +23,7 @@
   background: transparent;
   cursor: pointer;
 }
-.robot-game nav :is(a, button):hover { color: #ffac63; }
-.robot-game [role="status"] { padding: 6px; text-align: center; color: #ffcf99; }
+.robot-game nav a:hover { color: #f5ce46; }
+
 .robot-game iframe { width: 100%; flex: 1; min-height: 0; border: 0; }
+
