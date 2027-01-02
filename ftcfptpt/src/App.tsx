@@ -797,12 +797,12 @@ function App() {
         <div className="hero-numbers">
           <div>
             <strong>23321</strong>
-            <span>FPT PT 1</span>
+            <span>FPT Da Nang</span>
           </div>
 
           <div>
             <strong>28668</strong>
-            <span>FPT PT 2</span>
+            <span>Cyberstorm</span>
           </div>
         </div>
       </section>
@@ -864,10 +864,10 @@ function App() {
 
             <div className="team-info">
               <p className="team-type">
-                FPT PT 1 · ROOKIE 2023
+                FPT Da Nang · ROOKIE 2023
               </p>
 
-              <h3>FPT PT 1</h3>
+              <h3>FPT Da Nang</h3>
 
               <p>
                 One of the first FTC teams representing
@@ -894,10 +894,10 @@ function App() {
 
             <div className="team-info">
               <p className="team-type">
-                FPT PT 2 · ROOKIE 2024
+                Cyberstorm · ROOKIE 2024
               </p>
 
-              <h3>FPT PT 2</h3>
+              <h3>Cyberstorm</h3>
 
               <p>
                 A new generation of FPT PT robotics,
@@ -940,7 +940,7 @@ function App() {
           <div className="achievement">
             <div className="achievement-team">
               <span>23321</span>
-              <small>FPT PT 1</small>
+              <small>FPT Da Nang</small>
             </div>
 
             <div className="achievement-title">
@@ -957,7 +957,7 @@ function App() {
           <div className="achievement">
             <div className="achievement-team">
               <span>23321</span>
-              <small>FPT PT 1</small>
+              <small>FPT Da Nang</small>
             </div>
 
             <div className="achievement-title">
@@ -974,7 +974,7 @@ function App() {
           <div className="achievement">
             <div className="achievement-team">
               <span>23321</span>
-              <small>FPT PT 1</small>
+              <small>FPT Da Nang</small>
             </div>
 
             <div className="achievement-title">
@@ -991,7 +991,7 @@ function App() {
           <div className="achievement">
             <div className="achievement-team">
               <span>28668</span>
-              <small>FPT PT 2</small>
+              <small>Cyberstorm</small>
             </div>
 
             <div className="achievement-title">
@@ -1008,7 +1008,7 @@ function App() {
           <div className="achievement">
             <div className="achievement-team">
               <span>28668</span>
-              <small>FPT PT 2</small>
+              <small>Cyberstorm</small>
             </div>
 
             <div className="achievement-title">
@@ -1025,7 +1025,7 @@ function App() {
           <div className="achievement">
             <div className="achievement-team">
               <span>28668</span>
-              <small>FPT PT 2</small>
+              <small>Cyberstorm</small>
             </div>
 
             <div className="achievement-title">
