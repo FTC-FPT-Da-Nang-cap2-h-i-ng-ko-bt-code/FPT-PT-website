@@ -1,11 +1,6 @@
 import { siteUrl, currentPath } from "./site";
 import { useEffect, useState } from "react";
-import {
-  collection,
-  getDocs,
-  orderBy,
-  query,
-} from "firebase/firestore";
+import { news, type Article } from "./news";
 import "./style.css";
 
 import team23321 from "./assets/Team23321.jpg";
@@ -16,10 +11,7 @@ import moment2 from "./assets/moment2.jpg";
 import moment3 from "./assets/moment3.jpg";
 import moment4 from "./assets/moment4.jpg";
 
-import AdminLogin from "./pages/AdminLogin";
 import Admin from "./pages/Admin";
-import CreatePost from "./pages/admin/CreatePost";
-import { db } from "./firebase";
 
 import RobotGame from "./pages/RobotGame";
 
@@ -310,24 +302,20 @@ function PricingPage() {
   );
 }
 
-interface PublicPost {
-  id: string;
-  title: string;
-  description?: string;
-  content?: string;
-  imageUrl?: string;
-  imageUrls?: string[];
-  published?: boolean;
-  createdAt?: {
-    toDate: () => Date;
-  };
+async function publishedPosts() {
+  const rows = await news<Article[]>("/posts");
+  return rows.map(row => ({ ...row, imageUrls: row.imageUrl ? [row.imageUrl] : [] }));
+}
+type PublicPost = Awaited<ReturnType<typeof publishedPosts>>[number];
+function dateLabel(post: PublicPost) {
+  return post.season || new Date(post.createdAt).toLocaleDateString("vi-VN");
 }
 
 function PostDetailPage() {
   const [post, setPost] = useState<PublicPost | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const postId = currentPath().replace(/^\/posts\//, "").split("/")[0];
+  const postId = new URLSearchParams(location.search).get("article") || currentPath().replace(/^\/posts\//, "").split("/")[0];
 
   useEffect(() => {
     const loadPost = async () => {
@@ -337,32 +325,7 @@ function PostDetailPage() {
       }
 
       try {
-        const postsRef = collection(db, "posts");
-        const snapshot = await getDocs(postsRef);
-
-        const foundPost = snapshot.docs
-          .map((doc) => {
-            const data = doc.data();
-            const imageUrls = Array.isArray(data.imageUrls)
-              ? data.imageUrls
-              : data.imageUrl
-                ? [data.imageUrl]
-                : [];
-
-            return {
-              id: doc.id,
-              title: data.title || "Untitled",
-              description: data.description,
-              content: data.content,
-              imageUrl: imageUrls[0] || "",
-              imageUrls,
-              published: Boolean(data.published),
-              createdAt: data.createdAt,
-            };
-          })
-          .find((item) => item.id === postId && item.published === true);
-
-        setPost(foundPost || null);
+        setPost((await publishedPosts()).find(p => p.id === postId) || null);
       } catch (error) {
         console.error("Load post detail error:", error);
         setPost(null);
@@ -395,9 +358,7 @@ function PostDetailPage() {
     );
   }
 
-  const createdDate = post.createdAt?.toDate
-    ? post.createdAt.toDate()
-    : new Date();
+
 
   const displayImages = post.imageUrls && post.imageUrls.length > 0
     ? post.imageUrls
@@ -415,14 +376,11 @@ function PostDetailPage() {
         <p className="section-label">NEWS · UPDATE</p>
 
         <h1>{post.title}</h1>
+        {post.source && <a className="resource-link" href={post.source} target="_blank" rel="noopener noreferrer">Nguồn · Facebook của đội ↗</a>}
 
         <div className="post-detail-meta">
           <span>
-            {createdDate.toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })}
+            {dateLabel(post)}
           </span>
         </div>
 
@@ -457,45 +415,15 @@ function PostDetailPage() {
 
 function BlogPage() {
   const [posts, setPosts] = useState<PublicPost[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadPosts = async () => {
       try {
-        const postsQuery = query(
-          collection(db, "posts"),
-          orderBy("createdAt", "desc")
-        );
-
-        const snapshot = await getDocs(postsQuery);
-
-        const publishedPosts = snapshot.docs
-          .map((doc) => {
-            const data = doc.data() as Partial<PublicPost> & {
-              id?: string;
-            };
-            const imageUrls = Array.isArray(data.imageUrls)
-              ? data.imageUrls
-              : data.imageUrl
-                ? [data.imageUrl]
-                : [];
-
-            return {
-              id: doc.id,
-              title: data.title || "Untitled",
-              description: data.description,
-              content: data.content,
-              imageUrl: imageUrls[0] || "",
-              imageUrls,
-              published: Boolean(data.published),
-              createdAt: data.createdAt,
-            } satisfies PublicPost;
-          })
-          .filter((post) => post.published === true);
-
-        setPosts(publishedPosts);
+        setPosts(await publishedPosts());
       } catch (error) {
-        console.error("Load posts error:", error);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -507,12 +435,12 @@ function BlogPage() {
   return (
     <section className="resource-page">
       <div className="resource-page-header">
-        <p className="section-label">NEWS · UPDATES</p>
+        <a className="section-label" href={siteUrl("/")}>← HOME</a> · <a className="section-label" href={siteUrl("/admin/")}>ADMIN</a>
 
         <h1>
           TEAM
           <br />
-          <span>POSTS.</span>
+          <span style={{WebkitTextStroke:"1px #f5ce46"}}>POSTS.</span>
         </h1>
 
         <p>
@@ -522,7 +450,7 @@ function BlogPage() {
 
       {loading ? (
         <div className="resource-status">LOADING POSTS...</div>
-      ) : posts.length === 0 ? (
+      ) : failed ? <p>Không tải được bài viết. Vui lòng tải lại trang.</p> : posts.length === 0 ? (
         <div className="resource-status">
           <h2>NO POSTS YET.</h2>
           <p>New updates will appear here once published.</p>
@@ -530,9 +458,7 @@ function BlogPage() {
       ) : (
         <div className="resource-grid">
           {posts.map((post) => {
-            const createdDate = post.createdAt?.toDate
-              ? post.createdAt.toDate()
-              : new Date();
+
             const displayImages = post.imageUrls && post.imageUrls.length > 0
               ? post.imageUrls
               : post.imageUrl
@@ -542,13 +468,9 @@ function BlogPage() {
             return (
               <article key={post.id} className="resource-card">
                 <div className="resource-card-top">
-                  <span>ARTICLE</span>
+                  <span>{post.source ? "COMPETITION" : "ARTICLE"}</span>
                   <span>
-                    {createdDate.toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                    {dateLabel(post)}
                   </span>
                 </div>
 
@@ -567,7 +489,7 @@ function BlogPage() {
                     ((post.content || "").length > 150 ? "..." : "")}
                 </p>
 
-                <a href={siteUrl(`/posts/${post.id}`)} className="resource-link">
+                <a href={siteUrl(`/posts/?article=${post.id}`)} className="resource-link">
                   READ MORE →
                 </a>
               </article>
@@ -612,19 +534,9 @@ function App() {
     return <RobotGame />;
   }
 
-  // Trang login
-  if (path === "/admin/login") {
-    return <AdminLogin />;
-  }
+  if (path === "/admin" || path.startsWith("/admin/")) return <Admin />;
 
-  // Trang admin
-  if (path === "/admin") {
-    return <Admin />;
-  }
-  if (path === "/admin/posts/create") {
-    return <CreatePost />;
-  }
-
+  if (path === "/posts" && new URLSearchParams(location.search).has("article")) return <PostDetailPage />;
   if (path === "/posts") {
     return <BlogPage />;
   }

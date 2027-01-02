@@ -1778,3 +1778,7 @@ footer p {
 .cad-caption span { font-size: 14px; color: #f5ce46; font-weight: 600; }
 @media (max-width: 720px) { .cad-grid { grid-template-columns: 1fr; gap: 18px; } }
 .cad-caption small { display: block; margin-top: 6px; color: #bdbdbd; }
+.news-grid .resource-card h2, .post-detail h1 { line-height:1.16; overflow-wrap:anywhere }
+.news-grid .resource-card-top { flex-wrap:wrap; gap:8px }
+.news-grid .resource-card, .post-detail { overflow-wrap:anywhere; min-width:0 }
+@media(max-width:700px) { .news-grid { grid-template-columns: minmax(0,1fr) } }

@@ -1,0 +1,13 @@
+name = "fpt-team-news"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+[vars]
+CLIENT_ID = "772439733097-e67ptk5oebrjv3rhdaitt76asmcoiibh.apps.googleusercontent.com"
+ORIGINS = "https://ftc-fpt-da-nang-cap2-h-i-ng-ko-bt-code.github.io,https://fptdanang.netlify.app"
+[[durable_objects.bindings]]
+name = "NEWS"
+class_name = "News"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["News"]

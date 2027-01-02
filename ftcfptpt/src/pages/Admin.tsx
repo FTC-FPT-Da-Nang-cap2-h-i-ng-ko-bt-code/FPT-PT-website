@@ -1,398 +1,100 @@
-import { siteUrl } from "../site";
-import { useEffect, useState } from "react";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  query,
-  orderBy,
-  limit,
-} from "firebase/firestore";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-} from "recharts";
+import { useEffect, useRef, useState } from "react";
+import { news, type Article } from "../news";
+import { currentPath, siteUrl } from "../site";
+import "./Desk.css";
 
-import { db } from "../firebase";
+type Dashboard = { total: number; days: {day:string;n:number}[]; pages:{page:string;n:number}[]; posts:Article[] };
+type Google = { accounts: { id: {
+  initialize(options: {client_id:string;callback:(r:{credential:string})=>void}):void;
+  renderButton(el:HTMLElement, options:object):void;
+} } };
+const blank = { id:"",title:"",content:"",imageUrl:"",published:0,createdAt:0,source:"",season:"" };
+const adminUrl = "https://ftc-fpt-da-nang-cap2-h-i-ng-ko-bt-code.github.io/FPT-PT-website/admin/";
 
-interface ViewData {
-  date: string;
-  views: number;
-}
+export default function Admin() {
+  const login=useRef<HTMLDivElement>(null);
+  const [data,setData]=useState<Dashboard>();
+  const [token,setToken]=useState("");
+  const [draft,edit]=useState<Article|null>(currentPath().endsWith("/create") ? blank : null);
+  const [message,notify]=useState("");
+  const [busy,setBusy]=useState(false);
+  const onPages=location.origin===new URL(adminUrl).origin;
 
-interface Post {
-  id: string;
-  title: string;
-  published: boolean;
-  createdAt?: any;
-}
-
-function Admin() {
-  const [views, setViews] = useState<ViewData[]>([]);
-  const [totalViews, setTotalViews] = useState(0);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    loadDashboard();
-  }, []);
-
-  const loadDashboard = async () => {
+  async function refresh(key:string) {
     try {
-      // =========================
-      // LOAD VIEWS
-      // =========================
-
-      const viewsSnapshot = await getDocs(
-        collection(db, "views")
-      );
-
-      const viewMap: Record<string, number> = {};
-
-      viewsSnapshot.forEach((doc) => {
-        const data = doc.data();
-
-        if (!data.timestamp) return;
-
-        const date = data.timestamp
-          .toDate()
-          .toISOString()
-          .split("T")[0];
-
-        viewMap[date] = (viewMap[date] || 0) + 1;
-      });
-
-      const chartData = Object.entries(viewMap)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .slice(-14)
-        .map(([date, views]) => ({
-          date,
-          views,
-        }));
-
-      setViews(chartData);
-      setTotalViews(viewsSnapshot.size);
-
-      // =========================
-      // LOAD POSTS
-      // =========================
-
-      const postsQuery = query(
-        collection(db, "posts"),
-        orderBy("createdAt", "desc"),
-        limit(10)
-      );
-
-      const postsSnapshot = await getDocs(postsQuery);
-
-      const postData = postsSnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Post[];
-
-      setPosts(postData);
-    } catch (error) {
-      console.error("Dashboard error:", error);
-    }
-
-    setLoading(false);
-  };
-
-  const publishedPosts = posts.filter(
-    (post) => post.published
-  ).length;
-
-  const draftPosts = posts.filter(
-    (post) => !post.published
-  ).length;
-
-  const handleDeletePost = async (postId: string) => {
-    const confirmed = window.confirm("Bạn có chắc chắn muốn xóa bài viết này?");
-
-    if (!confirmed) return;
-
-    try {
-      await deleteDoc(doc(db, "posts", postId));
-      setPosts((currentPosts) =>
-        currentPosts.filter((post) => post.id !== postId)
-      );
-    } catch (error) {
-      console.error("Delete post error:", error);
-      alert("Không thể xóa bài viết.");
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="admin-loading">
-        LOADING DASHBOARD...
-      </div>
-    );
+      const result=await news<Dashboard>("/admin",key);
+      setData(result); setToken(key); notify("");
+      return true;
+    } catch(e) { notify((e as Error).message); return false; }
   }
-
-  return (
-    <div className="admin-page">
-
-      {/* HEADER */}
-
-      <header className="admin-header">
-        <div>
-          <p className="section-label">
-            FPT PT ROBOTICS · ADMIN
-          </p>
-
-          <h1>
-            DASH
-            <br />
-            <span>BOARD.</span>
-          </h1>
-        </div>
-
-        <a href={siteUrl("/")} className="admin-back">
-          ← BACK TO WEBSITE
-        </a>
-      </header>
-
-
-      {/* STATS */}
-
-      <section className="admin-stats">
-
-        <div className="admin-stat">
-          <span>TOTAL VIEWS</span>
-          <strong>{totalViews}</strong>
-        </div>
-
-        <div className="admin-stat">
-          <span>PUBLISHED POSTS</span>
-          <strong>{publishedPosts}</strong>
-        </div>
-
-        <div className="admin-stat">
-          <span>DRAFTS</span>
-          <strong>{draftPosts}</strong>
-        </div>
-
-      </section>
-
-
-      {/* VIEWS CHART */}
-
-      <section className="admin-chart-section">
-
-        <div className="admin-section-heading">
-          <div>
-            <p className="section-label">
-              ANALYTICS
-            </p>
-
-            <h2>
-              WEBSITE
-              <br />
-              <span>TRAFFIC.</span>
-            </h2>
-          </div>
-
-          <p>
-            Page views during the last 14 days.
-          </p>
-        </div>
-
-        <div className="chart-box">
-
-          {views.length === 0 ? (
-            <div className="chart-empty">
-              NO VISIT DATA YET.
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height={400}>
-              <LineChart data={views}>
-
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="#333"
-                />
-
-                <XAxis
-                  dataKey="date"
-                  stroke="#777"
-                />
-
-                <YAxis
-                  stroke="#777"
-                />
-
-                <Tooltip />
-
-                <Line
-                  type="monotone"
-                  dataKey="views"
-                  strokeWidth={2}
-                  dot={false}
-                />
-
-              </LineChart>
-            </ResponsiveContainer>
-          )}
-
-        </div>
-
-      </section>
-
-
-      {/* BAR CHART */}
-
-      <section className="admin-chart-section">
-
-        <div className="admin-section-heading">
-
-          <div>
-            <p className="section-label">
-              PERFORMANCE
-            </p>
-
-            <h2>
-              DAILY
-              <br />
-              <span>VIEWS.</span>
-            </h2>
-          </div>
-
-        </div>
-
-        <div className="chart-box">
-
-          {views.length === 0 ? (
-            <div className="chart-empty">
-              NO DATA.
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height={350}>
-              <BarChart data={views}>
-
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="#333"
-                />
-
-                <XAxis
-                  dataKey="date"
-                  stroke="#777"
-                />
-
-                <YAxis
-                  stroke="#777"
-                />
-
-                <Tooltip />
-
-                <Bar
-                  dataKey="views"
-                  fill="currentColor"
-                />
-
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-
-        </div>
-
-      </section>
-
-
-      {/* POSTS */}
-
-      <section className="admin-posts">
-
-        <div className="admin-section-heading">
-
-          <div>
-            <p className="section-label">
-              CONTENT
-            </p>
-
-            <h2>
-              RECENT
-              <br />
-              <span>POSTS.</span>
-            </h2>
-          </div>
-
-          <a
-            href={siteUrl("/admin/posts/create")}
-            className="admin-create-button"
-          >
-            + CREATE POST
-          </a>
-
-        </div>
-
-
-        <div className="admin-post-list">
-
-          {posts.length === 0 ? (
-
-            <div className="admin-no-posts">
-              NO POSTS YET.
-            </div>
-
-          ) : (
-
-            posts.map((post) => (
-
-              <div
-                className="admin-post"
-                key={post.id}
-              >
-
-                <div>
-
-                  <h3>
-                    {post.title}
-                  </h3>
-
-                  <span>
-                    {post.published
-                      ? "PUBLISHED"
-                      : "DRAFT"}
-                  </span>
-
-                </div>
-
-                <div className="admin-post-actions">
-
-                  <a
-                    href={siteUrl(`/admin/posts/edit/${post.id}`)}
-                  >
-                    EDIT
-                  </a>
-
-                  <button onClick={() => handleDeletePost(post.id)}>
-                    DELETE
-                  </button>
-
-                </div>
-
-              </div>
-
-            ))
-
-          )}
-
-        </div>
-
-      </section>
-
-    </div>
-  );
+  useEffect(()=>{
+    if(!onPages) return;
+    const script=document.createElement("script");
+    script.src="https://accounts.google.com/gsi/client";
+    script.onload=()=>{
+      if(!login.current) return;
+      const {accounts}= (window as unknown as {google:Google}).google;
+      accounts.id.initialize({
+        client_id:"772439733097-e67ptk5oebrjv3rhdaitt76asmcoiibh.apps.googleusercontent.com",
+        callback:({credential})=>void refresh(credential)
+      });
+      accounts.id.renderButton(login.current,{theme:"outline",size:"large",locale:"vi"});
+    };
+    script.onerror=()=>notify("Không tải được đăng nhập Google. Hãy tải lại trang.");
+    document.head.append(script);
+    return ()=>script.remove();
+  },[onPages]);
+
+  async function save(published:boolean) {
+    if(!draft || busy) return;
+    if(!draft.title.trim() || !draft.content.trim()) return notify("Hãy nhập tiêu đề và nội dung.");
+    setBusy(true);
+    try {
+      await news("/save",token,{...draft,published});
+      edit(null);
+      if(await refresh(token)) notify(published ? "Đã đăng bài." : "Đã lưu bản nháp.");
+    } catch(e){notify((e as Error).message)}
+    finally {setBusy(false)}
+  }
+  const max=Math.max(1,...(data?.days.map(d=>d.n) || []));
+  return <main className="desk">
+    <header><a href={siteUrl("/posts/")}>← Xem Posts</a>
+    {data && <button onClick={()=>location.reload()}>Đăng xuất</button>}</header>
+    <small>FPT ROBOTICS / ADMIN</small>
+    <h1>{draft && data ? "Soạn bài" : "Quản trị website"}</h1>
+    {message && <p role="status">{message}</p>}
+    {!data ? <section><h2>Đăng nhập quản trị</h2>
+      <p>Chỉ tài khoản Google được cấp quyền mới xem được thống kê và quản lý bài viết.</p>
+      {!onPages && <a href={adminUrl}>Mở trang đăng nhập quản trị →</a>}
+    </section> : null}
+    <div ref={login} hidden={!!data && !message.includes("đăng nhập lại")} />
+    {data && (draft ? <section>
+      <label>Tiêu đề<input maxLength={180} value={draft.title} onChange={e=>edit({...draft,title:e.target.value})}/></label>
+      <label>Nội dung<textarea rows={12} maxLength={25000} value={draft.content} onChange={e=>edit({...draft,content:e.target.value})}/></label>
+      <label>Ảnh bìa · JPG, PNG hoặc WebP, tối đa 500 KB
+        <input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{
+          const file=e.target.files?.[0]; if(!file) return;
+          if(file.size>500000 || !["image/png","image/jpeg","image/webp"].includes(file.type)) return notify("Hãy chọn ảnh hợp lệ dưới 500 KB.");
+          const reader=new FileReader();
+          reader.onload=()=>edit(prev=>prev && {...prev,imageUrl:String(reader.result)});
+          reader.readAsDataURL(file);
+        }}/>
+      </label>
+      {draft.imageUrl && <><img src={draft.imageUrl} alt="Ảnh bìa"/><button onClick={()=>edit({...draft,imageUrl:""})}>Bỏ ảnh</button></>}
+      <footer><button disabled={busy} className="primary" onClick={()=>save(true)}>{draft.published?"Cập nhật":"Đăng bài"}</button>
+      <button disabled={busy} onClick={()=>save(false)}>{draft.published?"Chuyển về nháp":"Lưu nháp"}</button>
+      <button disabled={busy} onClick={()=>edit(null)}>Hủy</button></footer>
+    </section> : <>
+      <header><h2>{data.total.toLocaleString("vi-VN")} lượt xem</h2><button onClick={()=>refresh(token)}>Làm mới</button></header>
+      <div className="metrics"><section><h3>14 ngày có truy cập gần nhất · UTC+7</h3>
+        {data.days.map(d=><div className="stat" key={d.day}><span>{d.day}</span><meter min="0" max={max} value={d.n}/><b>{d.n}</b></div>)}
+        {!data.days.length && <p>Chưa ghi nhận lượt xem.</p>}
+      </section><section><h3>Lượt xem theo trang</h3>
+        {data.pages.map(p=><div className="stat" key={p.page}><span>{p.page}</span><b>{p.n}</b></div>)}
+      </section></div>
+      <header><h2>Bài viết</h2><button className="primary" onClick={()=>{edit(blank);notify("")}}>+ Viết bài</button></header>
+      {data.posts.map(p=><div className="stat" key={p.id}><span><small>{p.published?"ĐÃ ĐĂNG":"NHÁP"}</small><br/>{p.title}</span>
+        <button onClick={()=>{edit(p);notify("")}}>Sửa</button></div>)}
+    </>)}
+  </main>;
 }
-
-export default Admin;
