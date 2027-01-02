@@ -203,32 +203,41 @@ function ProgrammePage() {
 }
 
 
+const mechanicalDesigns = [
+  { name: "fpt", tab: "Assembly 4", preview: false, url: "https://cad.onshape.com/documents/d635e3a6729455d996ab3ac5/w/321f0d0dd9ccbdb08e118ec0/e/2a250c13e2517e8ac086535f" },
+  { name: "RobotFirst20251227", tab: "Assembly 4", preview: false, url: "https://cad.onshape.com/documents/d55b92658412f0a33fdd82d2/w/8e685d86b9b207c568e7d740/e/cfebd635191a6f0a4f9dd35e" },
+  { name: "TÁO BẠO V3", tab: "Hardware (3)", preview: false, url: "https://cad.onshape.com/documents/7e34d3913136c7c5cca51add/w/88ff433e4f77be65dc30ccd8/e/44d1259d29a5e96dbb948ccc" },
+  { name: "TÁO BẠO V2", tab: "Assembly 8", preview: true, url: "https://cad.onshape.com/documents/eb630c1f88e7fc233caeb0e2/w/b3ccd99944b94538ab277eb6/e/d912fef36810eb563d6ba14c" },
+];
+
 function MechanicalPage() {
   return (
-    <section className="resource-page">
+    <section className="resource-page cad-page">
       <div className="resource-page-header">
-        <p className="section-label">
-          RESOURCES · MECHANICAL
-        </p>
-
-        <h1>
-          MECHANICAL
-          <br />
-          <span>RESOURCES.</span>
-        </h1>
-
-        <p>
-          Mechanical designs, CAD files, engineering
-          documentation and robot build resources.
-        </p>
+        <p className="section-label">RESOURCES · MECHANICAL</p>
+        <h1>MECHANICAL<br /><span>DESIGNS.</span></h1>
+        <p>Explore our CAD models in Onshape. Some documents require sign-in and access from the owner.</p>
       </div>
-
-      <div className="resource-status">
-        <h2>COMING SOON.</h2>
-
-        <p>
-          Our mechanical resources will be shared here.
-        </p>
+      <div className="cad-grid">
+        {mechanicalDesigns.map(({ name, tab, preview, url }) => {
+          const workspace = url.split("/e/")[0].replace("/documents/", "/api/thumbnails/d/");
+          return (
+            <a className="cad-design" key={url} href={url} target="_blank" rel="noopener noreferrer">
+              <div className="cad-preview">
+                <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M50 6 89 28 50 50 11 28Z M11 28V72L50 94 89 72V28 M50 50V94" />
+                  <path strokeDasharray="4 4" d="M50 6V50 M11 72 50 50 89 72" />
+                </svg>
+                {preview && <img src={workspace + "/s/600x340"} alt="" loading="lazy"
+                  onError={event => { event.currentTarget.hidden = true; }} />}
+              </div>
+              <div className="cad-caption">
+                <div><h2>{name}</h2><small>{tab}{!preview && " · Access required"}</small></div>
+                <span>Open in Onshape ↗</span>
+              </div>
+            </a>
+          );
+        })}
       </div>
     </section>
   );

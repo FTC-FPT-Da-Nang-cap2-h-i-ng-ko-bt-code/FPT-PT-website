@@ -1758,3 +1758,23 @@ footer p {
   }
 
 }
+
+.cad-page .resource-page-header { margin-bottom: 42px; }
+.cad-page .resource-page-header h1 { font-size: clamp(30px, 10vw, 118px); letter-spacing: -.065em; }
+.cad-page .resource-page-header h1 span { -webkit-text-stroke: 1px #f5ce46; }
+.cad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.cad-design { border: 1px solid #343434; background: #111; border-radius: 14px; overflow: hidden; }
+.cad-design:is(:hover, :focus-visible) { border-color: #f5ce46; }
+.cad-preview {
+  aspect-ratio: 600/340; position: relative; display: grid; place-items: center;
+  background-color: #161616;
+  background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg,#ffffff09 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.cad-preview svg { width: 20%; color: #f5ce46; }
+.cad-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: white; }
+.cad-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 20px; }
+.cad-caption h2 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
+.cad-caption span { font-size: 14px; color: #f5ce46; font-weight: 600; }
+@media (max-width: 720px) { .cad-grid { grid-template-columns: 1fr; gap: 18px; } }
+.cad-caption small { display: block; margin-top: 6px; color: #bdbdbd; }
